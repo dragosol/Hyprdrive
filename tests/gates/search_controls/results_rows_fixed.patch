@@ -1,0 +1,70 @@
+diff --git a/src/overview/OverviewSearchStep.cpp b/src/overview/OverviewSearchStep.cpp
+index 5307e78..050bc40 100644
+--- a/src/overview/OverviewSearchStep.cpp
++++ b/src/overview/OverviewSearchStep.cpp
+@@ -149,7 +149,7 @@ void COverview::renderSearch(PHLMONITOR monitor, float renderScale) {
+     const float   MONWL = sc<float>(monitor->m_size.x), MONHL = sc<float>(monitor->m_size.y);
+     // The results' own text size (overviewResultsT) widens the paddings, the
+     // inspector and the columns' floor with the text they hold.
+-    const float   RK       = overviewResultsTextK();
++    const float   RK       = 1.F;
+     const auto    COL_TGT  = overviewSearchColWidths(resultsWidth->value(), COL_MASK, UI.type * RK, Hyprdrive::UiScale::narrowK(MONWL, MONHL, UI) * RK,
+                                                      Hyprdrive::UiScale::inspectorShown(MONWL, UI));
+ 
+diff --git a/src/search/SearchBand.hpp b/src/search/SearchBand.hpp
+index 6af4943..c00bac6 100644
+--- a/src/search/SearchBand.hpp
++++ b/src/search/SearchBand.hpp
+@@ -238,7 +238,7 @@ inline float overviewResultsBudgetL(Search::CSession& S, PHLMONITOR monitor, siz
+     // min(360 x uT, a share of the screen): UiScale::resultsBudgetL. Pinned
+     // (ui_scale a number) the share is the old 0.42, so 1 is the old budget.
+     // The results' own text size grows it (and the rows it is spent on).
+-    float budget = Hyprdrive::UiScale::resultsBudgetL(sc<float>(monitor->m_size.y), overviewUi(monitor), overviewResultsTextK());
++    float budget = Hyprdrive::UiScale::resultsBudgetL(sc<float>(monitor->m_size.y), overviewUi(monitor), 1.F);
+ 
+     // With no previews the grid's own height goes to ZERO, so everything under
+     // the strip is the panel's (user, 2026-09-23). What stays behind is one
+@@ -269,7 +269,7 @@ inline size_t overviewResultsRowCap(Search::CSession& S, PHLMONITOR monitor, siz
+     // space factor (UiScale.hpp). The rows and the card's chrome are also at
+     // the results' own text size (overviewResultsT): they grow with the text.
+     const auto   UI   = overviewUi(monitor);
+-    const float  RT   = overviewResultsT(monitor);
++    const float  RT   = UI.type;
+     const float  ROWL = OVERVIEW_RESULT_ROWHL_FULL * RT;
+     const float  ROOM = overviewResultsBudgetL(S, monitor, gridTiles) - OVERVIEW_RESULT_CARD_CHROMEL * RT - (OVERVIEW_RESULT_PANELGAPL * UI.layout * 2.F);
+     const size_t FITS = ROOM >= ROWL ? sc<size_t>(ROOM / ROWL) : 1;
+@@ -352,7 +352,7 @@ inline float overviewResultsBandTarget(Search::CSession& S, PHLMONITOR monitor,
+     // factor for the gaps around it (UiScale.hpp); inside, the type factor is
+     // times the results' own text size (overviewResultsT).
+     const auto  UI     = overviewUi(monitor);
+-    const float RT     = overviewResultsT(monitor);
++    const float RT     = UI.type;
+     const float CARD_H = toolPane ?
+         (2.F * OVERVIEW_TOOL_PADL * RT) + OVERVIEW_TOOL_HEADL * RT +
+             (toolRowsHL >= 0.F ? toolRowsHL : sc<float>(maxRows) * (OVERVIEW_TOOL_ROWHL + OVERVIEW_TOOL_GAPL) * RT) + (OVERVIEW_RESULT_PANELGAPL * UI.layout * 2.F) :
+diff --git a/src/search/SearchFrame.cpp b/src/search/SearchFrame.cpp
+index 9807d3a..2cf1677 100644
+--- a/src/search/SearchFrame.cpp
++++ b/src/search/SearchFrame.cpp
+@@ -45,7 +45,7 @@ Search::SFrameRows Search::frameRows(CSession& S, PHLMONITOR monitor, MONITORID
+     float      toolRowsHL = -1.F;
+     if (PANEL && TOOLPANE) {
+         const float SPAN = overviewResultsSpanW(monitor);
+-        const float UT   = overviewResultsT(monitor); // the rows are type (UiScale.hpp), at the results' own size
++        const float UT   = overviewUiT(monitor); // the rows are type (UiScale.hpp), at the results' own size
+         toolRowsHL       = 0.F;
+         for (const auto& ROW : RESULTS)
+             toolRowsHL += overviewToolRowHL(ROW, SPAN, UT) + OVERVIEW_TOOL_GAPL * UT;
+diff --git a/src/search/SearchView.cpp b/src/search/SearchView.cpp
+index b452291..ec62105 100644
+--- a/src/search/SearchView.cpp
++++ b/src/search/SearchView.cpp
+@@ -179,7 +179,7 @@ SSearchLayout layoutSearch(const SSearchLayoutInputs& IN, const std::vector<SSea
+     // Inside the results everything is part of the rows: type factor, times
+     // the results' own text size -- the rows, headings, gaps and the pane grow
+     // with the text drawn in them (search:results_text_size).
+-    const float UT         = overviewResultsT(MONITOR);
++    const float UT         = UI.type;
+     const float PAD_L      = SEARCH_PAD_L * UT;
+     const float DIV_GAPL   = SEARCH_DIV_GAPL * UT;
+     const float MAX_SPANWL = overviewResultsSpanW(MONITOR);
