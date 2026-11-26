@@ -21,9 +21,12 @@
 #      frames per cycle): a hand-off that is continuous because nothing moved
 #      proves nothing
 #   3. a type-then-BackSpace-to-empty cycle: the same two hand-offs
-#   4. re-typed mid-release (reflow lengthened to 1500 ms for this check): the turning frame moves hfx no further than the
-#      release was already moving it per frame (+ TOL): it turns around where
-#      it is, it is not put back somewhere else
+#   4. re-typed mid-release (reflow lengthened to 1500 ms for this check): the
+#      turning frame moves hfx no more than 2x the release's own last
+#      per-frame step (+ TOL) -- the exit curve accelerates and the turning
+#      frame still draws the release's next position (measured on the rig:
+#      steps 35 39 43 45, turn 54, then back) -- it turns around where it is;
+#      the old build reseeded it on its card (576 px against a 7 px step)
 # TOL = 2 render px (the transform rounds each box).
 # Control: a build with the fix reverted and the trace kept,
 #   tests/gates/search_controls/filter_handoff.patch (search.lib says how to
@@ -131,8 +134,8 @@ one_layout() {
         subskip "4: $L: re-typed mid-release" "the re-type did not land inside the release (no R->P frame); timing on this rig"
     else
         set -- $TU
-        check "4: $L: re-typed mid-release: the turn moves no further than the release did per frame (+$TOL)" \
-            "$(awk -v j="$1" -v s="$2" -v t="$TOL" 'BEGIN { print (j <= s + t) ? 1 : 0 }')" "turning frame moved $1 px, release frames before it moved up to $2 px"
+        check "4: $L: re-typed mid-release: the turn moves no more than 2x the release's own per-frame step (+$TOL)" \
+            "$(awk -v j="$1" -v s="$2" -v t="$TOL" 'BEGIN { print (j <= 2 * s + t) ? 1 : 0 }')" "turning frame moved $1 px, release frames before it moved up to $2 px"
     fi
 
     $R tap Escape >/dev/null; until_s 3 '[ "$(sk overviews)" = 0 ]'; sleep 0.5
