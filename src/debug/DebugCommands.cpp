@@ -190,6 +190,10 @@ SDispatchResult onDebugDispatcher(std::string arg) {
     }
     if (TOPIC == "windows")
         return {.success = false, .error = Hyprdrive::SizeAck::report()};
+    // `mosaicstack`: Mosaic's stack hold (mosaic:stack_columns) -- the drag,
+    // the window held over and the zone, the hold, the group's light.
+    if (TOPIC == "mosaicstack")
+        return {.success = false, .error = Hyprdrive::Mosaic::stackReport()};
     if (TOPIC == "motion") {
         using Hyprdrive::Motion::ERole;
         const auto E = [](ERole r, float t) { return Hyprdrive::Motion::ease(r, t); };
