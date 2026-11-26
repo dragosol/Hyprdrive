@@ -31,6 +31,8 @@
 #                     sequences over a fullscreen app (Beside and the way back).
 #   dock_menu_model_test  DockMenuModel.hpp: "Always Open in" lists, open-fullscreen rule, segment boxes,
 #                     window-row buttons, a preview's own menu rows, row-preview placement
+#   dock_menu_filter_test  DockMenuModel.hpp: type-to-filter matching, separators, the menu's keys,
+#                     Escape order, Maximize/Fullscreen 1 vs >1 windows, per-row buttons' window
 #   glyphs_test       Glyphs.cpp -- every UI glyph the source names has an SVG
 #                     that renders, and labels never keep an uncovered PUA
 #                     codepoint (no tofu on a desktop without a Nerd Font).
@@ -229,6 +231,7 @@ run identity_live_test tests/unit/identity_live_test.cpp src/apps/identity/ProcF
     src/apps/identity/Facts.cpp src/apps/identity/SteamLibrary.cpp src/apps/identity/LutrisLibrary.cpp src/apps/identity/Sources.cpp $(pkg-config --cflags --libs cairo)
 run dock_drop_test tests/unit/dock_drop_test.cpp
 run dock_menu_model_test tests/unit/dock_menu_model_test.cpp
+run dock_menu_filter_test tests/unit/dock_menu_filter_test.cpp
 run finger_swipe_test tests/unit/finger_swipe_test.cpp
 run debug_gesture_test tests/unit/debug_gesture_test.cpp
 run debug_paths_test tests/unit/debug_paths_test.cpp

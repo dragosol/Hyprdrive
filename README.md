@@ -140,7 +140,10 @@ Tap Super (press and release, no other key), or swipe up with 3 fingers:
   rounding. Click a preview to go to that window.
 - **Minimize and restore** fly into the icon and back out, motion-blurred.
 - **Right-click** an app for its windows, its desktop actions and moving its
-  windows to another desktop.
+  windows to another desktop. Type with the menu open to filter its windows
+  and options; arrows and Return pick, Esc clears the filter, then closes
+  (`dock:menu_filter`, on by default). With several windows open, each window
+  row has its own Maximize and Fullscreen buttons.
 - **Out of the way of fullscreen apps:** by default the dock keeps away from
   fullscreen games and the screensaver, and it never takes the keyboard or the
   mouse from a game. Settings > Dock > Visibility has "Hide dock over all
