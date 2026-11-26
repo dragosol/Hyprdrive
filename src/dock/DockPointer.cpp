@@ -910,10 +910,6 @@ bool menuWantsKeyboard() {
     return g_menu.has_value();
 }
 
-// The Rename field's keys. Enter saves (an unchanged or empty name restores the
-// folder's own), Esc cancels, and every other key belongs to the field while it
-// is up -- nothing typed at it reaches the window underneath. Without the field,
-// Esc closes the menu and every other key goes where it was going.
 // TYPE TO FILTER (owner, 2026-11-26; `dock:menu_filter`, on by default):
 // while a menu is open, typed text filters its rows, Backspace widens again,
 // Up/Down step through the rows the query keeps (wrapping), Right/Left walk a
@@ -1056,6 +1052,10 @@ namespace {
     }
 }
 
+// The Rename field's keys. Enter saves (an unchanged or empty name restores the
+// folder's own), Esc cancels, and every other key belongs to the field while it
+// is up -- nothing typed at it reaches the window underneath. Without the field,
+// Esc closes the menu and every other key goes where it was going.
 bool menuHandleKey(uint32_t keycode) {
     if (!menuWantsKeyboard())
         return false;
@@ -1272,6 +1272,18 @@ bool menuActivate(PHLMONITOR monitor, size_t rowIndex, int inl, const Vector2D& 
     if (ROW->kind == ERow::InfoHideDockFs) {
         toggleHideDockInFullscreen(ROW->exec);
         ROW->glyph = hidesDockInFullscreen(ROW->exec) ? MenuGlyph::CHECK : "";
+        return true;
+    }
+    // The attention pair: exclusive, so both rows are re-read.
+    if (ROW->kind == ERow::InfoAttnFocus || ROW->kind == ERow::InfoAttnNever) {
+        const auto ID = ROW->exec;
+        toggleAttention(ID, ROW->kind == ERow::InfoAttnNever);
+        for (auto& R : g_menu->rows) {
+            if (R.kind == ERow::InfoAttnFocus && R.exec == ID)
+                R.glyph = focusesOnAttention(ID) && !neverAsksAttention(ID) ? MenuGlyph::CHECK : "";
+            else if (R.kind == ERow::InfoAttnNever && R.exec == ID)
+                R.glyph = neverAsksAttention(ID) ? MenuGlyph::CHECK : "";
+        }
         return true;
     }
     if (ROW->kind == ERow::Details || ROW->kind == ERow::InfoBack) {
