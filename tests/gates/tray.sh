@@ -69,6 +69,7 @@ tray_pids() {
     done
 }
 ntray() { tray_pids | wc -l; }
+ovs() { dbg search | grep -o ' overviews=[0-9]*' | head -1 | cut -d= -f2; }   # open overviews
 setting() { # on|off -- the gate's switch, then a reload
     if [ "$1" = off ]; then
         SU sh -c "printf 'hl.config({ plugin = { hyprdrive = { general = { tray_icon = false } } } })\n' > '$RT/tray.lua'"
@@ -98,8 +99,11 @@ if [ -n "$P1" ]; then
 
     # Open Overview, from the menu, for real.
     bq --dest "org.kde.StatusNotifierItem-$P1-1" --object-path /MenuBar --method com.canonical.dbusmenu.Event -- 2 clicked "<''>" 0 >/dev/null 2>&1
-    wait_for 3 '[ "$(hq submap 2>/dev/null | head -1)" = hyprdrive ]'
-    check "menu: Open Overview opens the overview" "$(is "$(hq submap 2>/dev/null | head -1)" hyprdrive)" "submap $(hq submap 2>/dev/null | head -1)"
+    # Open: the plugin's own count (debug search: overviews=N). Not Hyprland's
+    # submap -- the overview enters "hyprdrive" only when the config binds that
+    # submap, and this gate's config binds nothing (gate fix 2026-11-26).
+    wait_for 3 '[ "$(ovs)" = 1 ]'
+    check "menu: Open Overview opens the overview" "$(is "$(ovs)" 1)" "overviews=$(ovs)"
     $R overview >/dev/null 2>&1; sleep 0.6
 fi
 
