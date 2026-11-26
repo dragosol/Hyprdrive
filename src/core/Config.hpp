@@ -339,6 +339,7 @@ int           getStripHeight();
 int           getStripMaxScreenPct();
 bool          getSearchDictionary();
 bool          getSearchBrowseOnClick();
+bool          getSearchPowerActions();
 bool          getSearchTranslate();
 std::string   getSearchTranslateEndpoint();
 std::string   getSearchTranslateTarget();

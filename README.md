@@ -42,6 +42,11 @@ Tap Super (press and release, no other key), or swipe up with 3 fingers:
 
   ![Just start typing: apps, windows and files in one search](https://hyprdrive.shastasia.com/readme/search.gif)
 
+- **Power and session actions** (`search:power_actions`, on by default): type
+  lock, log out, restart, shut down or hibernate and that action comes up, run
+  with whatever this system has (Omarchy's own commands, else uwsm, loginctl or
+  systemctl). All but Lock ask for a second Enter first.
+
 - A **workspace strip**. Drag a tile onto a strip cell and the window moves
   there. Drop it on the empty cell and it gets a desktop of its own.
 

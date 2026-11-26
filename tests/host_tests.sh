@@ -109,6 +109,12 @@
 #                     settled colour and never shows more accent mid-fade (the
 #                     ring-under drawing as the control); a tween's and a lit
 #                     set's first sample is the leg's `from`.
+#   power_actions_test  PowerActions.hpp / PowerRun.cpp: the search's Lock,
+#                     Log Out, Restart, Shut Down and Hibernate rows -- which
+#                     query offers which, the command per environment (Omarchy
+#                     4 / 3, plain, no systemctl, nothing) on stub PATHs, the
+#                     "Press Enter again" state machine, and each stub's own
+#                     record of the argv it was run with (nothing real runs).
 #   identity_parsers_test  src/apps/identity/'s parsers (KeyValues text and
 #                     binary, appmanifest, libraryfolders, shortcuts.vdf, the
 #                     Lutris yml and pga rows, .ico, PE) on the fixtures in
@@ -264,6 +270,8 @@ run builtin_icons_test tests/unit/builtin_icons_test.cpp src/apps/BuiltinIcons.c
 # shellcheck disable=SC2046
 run stack_reader_test tests/unit/stack_reader_test.cpp src/stacks/StackReader.cpp src/stacks/StackModel.cpp src/core/Workers.cpp $(pkg-config --cflags --libs gio-2.0)
 run search_backend_test tests/unit/search_backend_test.cpp src/search/SearchBackend.cpp src/core/Workers.cpp $(pkg-config --cflags --libs hyprutils libsystemd glib-2.0)
+# shellcheck disable=SC2046
+run power_actions_test tests/unit/power_actions_test.cpp src/search/PowerRun.cpp src/core/Workers.cpp $(pkg-config --cflags --libs hyprutils libsystemd)
 # shellcheck disable=SC2046
 run search_providers_deadbus_test tests/unit/search_providers_deadbus_test.cpp src/search/SearchProviders.cpp src/core/Workers.cpp $(pkg-config --cflags --libs libsystemd)
 # shellcheck disable=SC2046
