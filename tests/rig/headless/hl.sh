@@ -259,7 +259,9 @@ shift
 REALHOME=$(getent passwd "$(id -un)" | cut -d: -f6)
 set_home() {
     export HOME=$1
-    export PATH=${HL_PREFIX:+$HL_PREFIX/bin:}$HOME/.local/bin:/usr/local/bin:/usr/bin
+    # The home's own bin first, then HL_PREFIX's: a gate's stubs (search_power's
+    # hyprctl) must win over the 0.57 prefix's real programs too.
+    export PATH=$HOME/.local/bin:${HL_PREFIX:+$HL_PREFIX/bin:}/usr/local/bin:/usr/bin
 }
 set_home "$(cat "$STATE/home" 2>/dev/null || echo "$REALHOME")"
 # pywayland (vptr/vkbd) is pip --user in the REAL home, whatever HOME is.
