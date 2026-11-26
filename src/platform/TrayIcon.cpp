@@ -72,7 +72,7 @@ namespace Hyprdrive::TrayIcon {
                 return;
             close(g_lifeline); // EOF on its stdin: it unregisters and exits
             g_lifeline = -1;
-            Log::logger->log(Log::INFO, "[hyprdrive] tray: stopped the tray icon (pid {})", g_pid);
+            Log::logger->log(Log::INFO, Log::logFnName(), "[hyprdrive] tray: stopped the tray icon (pid {})", g_pid);
             g_pid = -1;
         }
 
@@ -84,7 +84,7 @@ namespace Hyprdrive::TrayIcon {
             }
             int fds[2];
             if (pipe2(fds, O_CLOEXEC) != 0) {
-                Log::logger->log(Log::ERR, "[hyprdrive] tray: pipe2: {}", std::strerror(errno));
+                Log::logger->log(Log::ERR, Log::logFnName(), "[hyprdrive] tray: pipe2: {}", std::strerror(errno));
                 return;
             }
             // Keep the read end off fds 0-2 so the dup2 below always makes a
@@ -126,14 +126,14 @@ namespace Hyprdrive::TrayIcon {
             close(fds[0]);
             if (RC != 0) {
                 close(fds[1]);
-                Log::logger->log(Log::ERR, "[hyprdrive] tray: could not start {}: {}", HELPER, std::strerror(RC));
+                Log::logger->log(Log::ERR, Log::logFnName(), "[hyprdrive] tray: could not start {}: {}", HELPER, std::strerror(RC));
                 return;
             }
             // Hyprland reaps its children itself (SA_NOCLDWAIT), so no zombie.
             g_lifeline = fds[1];
             g_pid      = pid;
             g_color    = color;
-            Log::logger->log(Log::INFO, "[hyprdrive] tray: started the tray icon (pid {}, colour {})", pid, color);
+            Log::logger->log(Log::INFO, Log::logFnName(), "[hyprdrive] tray: started the tray icon (pid {}, colour {})", pid, color);
         }
 
         void reconcile() {

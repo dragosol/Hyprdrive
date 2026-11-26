@@ -1162,7 +1162,7 @@ void renderMenuOne(PHLMONITOR monitor, const SLayout& layout, SMenu& M, float OP
             ring.round         = sc<int>(std::round(RND * S));
             ring.roundingPower = 2.F;
             if (Stacks::drawableBox(ring.box) && ring.a > 0.001F)
-                g_pHyprRenderer->m_renderPass.add(makeUnique<CBorderPassElement>(ring));
+                g_pHyprRenderer->context().m_pass.add(makeUnique<CBorderPassElement>(ring));
         }
         const float GLYPHX = std::round(plate.x + MENU_PAD_X * SCALE);
         if (const auto G = OverviewRender::glyph(MenuGlyph::SEARCH, DIM_COLOR.modifyA(0.8F), FONTPX, 400); G && G->ok()) {
