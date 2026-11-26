@@ -2,6 +2,7 @@
 #include "FunctionHooks.hpp"
 #include "WindowPlacement.hpp"
 #include "Workers.hpp"
+#include "SearchPrefs.hpp"
 #include "TerminateLog.hpp"
 #include <hyprland/src/managers/eventLoop/EventLoopManager.hpp>
 using namespace PluginDetail;
@@ -1018,6 +1019,9 @@ APICALL EXPORT void PLUGIN_EXIT() {
     Hyprdrive::Dock::stopInfoPoll();
     Hyprdrive::Dock::stopUrgentHopTimer();
     Hyprdrive::Dock::stopFavoritesWatch();
+    // The search preferences' write timer would fire into unloaded code: what
+    // it still owes the file is written now, and the timer removed.
+    Hyprdrive::SearchPrefs::shutdown();
     AppInfo::shutdown();
     disableScrollOverviewHooks();
 
