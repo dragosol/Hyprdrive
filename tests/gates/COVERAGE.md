@@ -9,7 +9,7 @@ the part named, not all of the row. "Not covered" says why.
 Run all: `make gates` (or `tests/gates/run.sh`). Each gate's header comment
 lists its asserts and the control that makes it fail.
 
-Covered: **38 of 77** rows (31 fully, 7 partly); 39 not covered, each with its reason.
+Covered: **39 of 78** rows (32 fully, 7 partly); 39 not covered, each with its reason.
 
 ## Mosaic (pure)
 
@@ -33,6 +33,7 @@ Covered: **38 of 77** rows (31 fully, 7 partly); 39 not covered, each with its r
 | Super+T toggles a fixed-size window between tiled-at-own-size and floating [11-10] | `own_size_tile` (older gate, still run by `run.sh`) |
 | Spawn animation matches dwindle's (right size from frame one) [10-29] | not covered: needs a filmed first frame (wf-recorder); a one-shot grim returns stale frames |
 | "Maximize from dock" keeps its own animation [10-29] | not covered: motion |
+| Stacks in columns (`mosaic:stack_columns`, off by default): a Super+drag held above/below a window 2 s lights the group, the drop stacks them in one column placed as one; under 2 s, moving away, or dragging one out = plain Mosaic [11-26] | `mosaic_stack` (1: a short hold is pixel- and box-identical to plain Mosaic; 2, 3: lit, then a column of 2 and of 3; 4: moved away = out, plain drop; 5: dragged out = plain drop; 6: spam; 7: on the canvas) |
 
 ## Hybrid tiling
 

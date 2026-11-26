@@ -69,6 +69,13 @@ int main() {
         const double C = coverage(SVG);
         CHECK(C > 0.08 && C < 0.6);
     }
+    // Mosaic's column mark: line art like the swap mark, takes the accent.
+    {
+        const auto SVG = BuiltinIcons::svg(BuiltinIcons::COLUMN, "#12ab34");
+        CHECK(SVG.starts_with("<svg") && SVG.find("#ACCENT") == std::string::npos && SVG.find("#12ab34") != std::string::npos);
+        const double C = coverage(SVG);
+        CHECK(C > 0.08 && C < 0.6);
+    }
     // The scratchpad chevron, embedded for hyprpm installs: line art, no accent.
     {
         const auto SVG = BuiltinIcons::svg(BuiltinIcons::SCRATCHPAD, "#12ab34");

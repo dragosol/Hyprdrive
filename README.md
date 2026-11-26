@@ -188,6 +188,11 @@ mosaic once they fit again. Each app's size is remembered.
 - **Rearrange by dragging:** Super+drag a window and drop it. It lands on the
   side of the cluster you dropped it on, or in the middle when the others can
   close around it, and the other windows hold still until you let go.
+- **Stack windows in columns** (off by default, `mosaic:stack_columns`):
+  Super+drag a window and hold it above or below another for two seconds
+  (`mosaic:stack_hold_ms`). The two light up as a group; let go and they stack
+  in one column, which the mosaic places like one window. Move away before
+  letting go to cancel, and drag a window out of the column to unstack it.
 - **Resize from any corner or edge** (Super+drag there, or a plain drag on a
   corner): the other windows hold still while you drag, in the cluster and in
   the tiles alike, and settle when you let go.
