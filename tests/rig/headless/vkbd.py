@@ -31,7 +31,8 @@ from hlproto.virtual_keyboard_unstable_v1 import ZwpVirtualKeyboardManagerV1
 KEYS = {"Escape": 1, "BackSpace": 14, "Tab": 15, "Return": 28, "Enter": 28, "space": 57,
         "Ctrl": 29, "Control": 29, "Shift": 42, "Alt": 56, "Super": 125, "Meta": 125,
         "Up": 103, "Left": 105, "Right": 106, "Down": 108, "Home": 102, "End": 107,
-        "Page_Up": 104, "Page_Down": 109, "Delete": 111, "Insert": 110}
+        "Page_Up": 104, "Page_Down": 109, "Delete": 111, "Insert": 110,
+        "Menu": 127}  # KEY_COMPOSE, the keyboard's context-menu key
 for i, c in enumerate("1234567890"):
     KEYS[c] = 2 + i
 for row, start in (("qwertyuiop", 16), ("asdfghjkl", 30), ("zxcvbnm", 44)):
