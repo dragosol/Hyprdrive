@@ -59,11 +59,17 @@ CXXFLAGS := -fPIC $(OPT) -g -std=c++2b -Wno-narrowing -I.build $(SRC_INC) --embe
 # font covers the UI glyphs. Hyprland's pango already loads it; linking it
 # names the dependency instead of leaning on the host's.
 LDLIBS   := $(shell pkg-config --libs libsystemd gio-2.0 gio-unix-2.0 fontconfig xcb xcb-res)
+# The tray icon's helper (ui/tray/hyprdrive-tray.c): plain C on GIO, which the
+# plugin links already, so it adds no dependency.
+TRAY_FLAGS := $(shell pkg-config --cflags --libs gio-2.0 gio-unix-2.0)
 endif
 
 ifeq ($(CXX),g++)
     CXXFLAGS += -fno-gnu-unique
 endif
+
+# The tray icon's helper (see its rule below).
+TRAY := .build/hyprdrive-tray
 
 VERSION_HEADER = .build/PluginVersion.hpp
 VERSION_SCRIPT = scripts/generate-plugin-version.sh
@@ -77,10 +83,18 @@ VERSION_SCRIPT = scripts/generate-plugin-version.sh
 # the host tests: they cost a second, they need no compositor, and a pure
 # function that is only ever checked by photographing a tile is checked three
 # minutes and one fixture at a time.
-all: hyprdrive.so check
+all: hyprdrive.so $(TRAY) check
 
 hyprdrive.so: $(OBJS)
 	$(CXX) -shared $(OBJS) -o $@ $(LDLIBS)
+
+# THE TRAY ICON off Omarchy (src/platform/TrayIcon.hpp): a StatusNotifierItem
+# process the plugin starts, so D-Bus never runs on the compositor thread. Its
+# tooltip and About carry the release in manifest.json.
+TRAY_VERSION := $(shell sed -n 's/^ *"version": *"\([0-9A-Za-z.+-]*\)".*/\1/p' manifest.json | head -n 1)
+$(TRAY): ui/tray/hyprdrive-tray.c ui/tray/tray-icon.h manifest.json
+	@mkdir -p .build
+	$(CC) -O2 -g -Wall -Wextra -std=gnu11 -DHYPRDRIVE_RELEASE='"$(TRAY_VERSION)"' -Iui/tray $< -o $@ $(TRAY_FLAGS)
 
 # dock stacks C: the icons are #embed-ded, so their object depends on them.
 .build/BuiltinIcons.o: $(wildcard assets/icons/*.svg) assets/scratchpad-symbolic.svg
@@ -96,7 +110,7 @@ $(VERSION_HEADER): FORCE $(VERSION_SCRIPT)
 
 FORCE:
 
-check: hyprdrive.so
+check: hyprdrive.so $(TRAY)
 	bash scripts/symcheck.sh
 	bash scripts/keycheck.sh
 	bash scripts/gen_keys_table.sh --check
@@ -115,6 +129,9 @@ check: hyprdrive.so
 	python3 tests/agent_run_test.py
 	python3 tests/tool_scripts_test.py
 	python3 tests/integration_fallbacks_test.py
+	python3 scripts/gen_tray_icon.py --check
+	python3 tests/tray_helper_test.py $(TRAY)
+	python3 tests/tray_setting_test.py
 
 # The host tests again, every one built with AddressSanitizer + UBSan (leaks
 # included) and any report a failure (tests/host_tests.sh, HOST_TEST_SANITIZE).

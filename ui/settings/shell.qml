@@ -62,7 +62,12 @@ ShellRoot {
 
     // Hyprland focuses a window that asks for activation; a re-launch should
     // bring this one forward rather than leave it behind whatever was on top.
+    // Under a Lua config `hyprctl dispatch` takes a Lua dispatcher (the old
+    // `focuswindow title:...` is a parse error there, so an open window was
+    // never brought forward); a hyprlang config takes the old form. One of the
+    // two is a harmless error.
     function raise() {
+      Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.focus({ window = \"title:^(Hyprdrive Settings)$\" })"])
       Quickshell.execDetached(["hyprctl", "dispatch", "focuswindow", "title:^(Hyprdrive Settings)$"])
     }
 

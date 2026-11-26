@@ -175,6 +175,12 @@ KEY_META = [
     _k(PLUGIN + "general:fullscreen_desktop", "enum", "general", "next", options=FULLSCREEN_DESKTOPS),
     _k(PLUGIN + "general:open_tiled", "bool", "general", False),
     _k(PLUGIN + "general:scratchpad_bar_exit", "bool", "general", True),
+    # The tray icon (src/platform/TrayIcon.hpp; Omarchy: ui/Panel.qml's bar
+    # button). `reload`: the plugin starts or stops the helper on a config
+    # reload, and the bar button re-reads it on one; a live hl.config is
+    # neither. Not part of a power profile: the charger is no reason for the
+    # icon to come or go.
+    _k(PLUGIN + "general:tray_icon", "bool", "general", True, reload=True, noprofile=True),
     _k(PLUGIN + "general:text_size", "enum", "general", "default", options=TEXT_SIZES),
     _k(PLUGIN + "general:text_scale", "float", "general", 1.0, min=0.7, max=1.15),
     # Overview
@@ -2558,7 +2564,7 @@ def cmd_gestures_set(args):
 
 def profile_key(key):
     meta = next((m for m in KEY_META if m["key"] == key), None)
-    return meta is not None and meta.get("group") not in PROFILE_SKIP
+    return meta is not None and meta.get("group") not in PROFILE_SKIP and not meta.get("noprofile")
 
 
 def snapshot_keys():
@@ -2587,7 +2593,7 @@ def apply_profile(name):
     pairs = []
     for k, v in prof.items():
         meta = next((m for m in KEY_META if m["key"] == k), None)
-        if meta is None or meta.get("group") in PROFILE_SKIP:
+        if meta is None or meta.get("group") in PROFILE_SKIP or meta.get("noprofile"):
             continue
         v = coerce(meta, v)
         pairs.append((k, v))

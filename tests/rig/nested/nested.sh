@@ -14,7 +14,10 @@ sock() { local s; s="$(find_sig)"; [ -z "$s" ] && return 1; hyprctl instances | 
 case "$1" in
   start)
     [ -n "$(find_pid)" ] && { echo "already running"; exit 0; }
-    XDG_STATE_HOME="$RUN/state" WAYLAND_DISPLAY="${HOST_WAYLAND:-wayland-1}" setsid Hyprland -c "$CFG" >"$RUN/log.txt" 2>&1 </dev/null &
+    # HYPRDRIVE_TRAY=0: this Hyprland shares the session bus and runtime dir
+    # with the desktop it runs in, whose tray icon (TrayIcon.hpp) it must not
+    # take over.
+    HYPRDRIVE_TRAY=0 XDG_STATE_HOME="$RUN/state" WAYLAND_DISPLAY="${HOST_WAYLAND:-wayland-1}" setsid Hyprland -c "$CFG" >"$RUN/log.txt" 2>&1 </dev/null &
     for _ in $(seq 40); do sleep 0.25; [ -n "$(find_sig)" ] && break; done
     pid=$(find_pid)
     # ALWAYS on an empty desktop of the user's (user, 2026-09-29): first id 1..10

@@ -61,6 +61,10 @@ var sections = [
       { title: "Apps", rows: [
         { type: "choice", dropdown: true, key: P + "general:file_manager", label: "File manager",
           desc: "Where the dock's folders and stacks, Open in Files and Show in Files open. System default follows your desktop's default for folders." }
+      ]},
+      { title: "Tray", rows: [
+        { type: "toggle", key: P + "general:tray_icon", label: "Show tray icon",
+          desc: "Hyprdrive\u2019s icon in your bar\u2019s tray (on Omarchy, its bar button): click it for these settings, right-click for the overview, updates and About." }
       ]}
     ]
   },

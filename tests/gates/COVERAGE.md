@@ -132,6 +132,7 @@ Covered: **38 of 77** rows (31 fully, 7 partly); 39 not covered, each with its r
 | Super+scroll through desktops options; Super+D show desktop [10-15, 11-02, 11-10] | not covered: binds are user config; next batch with explicit binds |
 | `hyprdrive load|unload|update|reload` CLI [10-24, 11-04] | partly: `lifecycle` (the unload/load the CLI does, three times, no core); the CLI script itself is host-tested (`update_cli_test.py`) |
 | "Update available!" marketplace-aware flow [11-04] | not covered: network + Omarchy |
+| Tray icon off Omarchy: one helper, follows the setting on reload, no respawn of a dead one, gone on unload; menu Open Overview and Quit [11-26] | `tray` (written 2026-11-26, not yet run on the rig); the helper alone is host-tested (`tray_helper_test.py`) |
 | Speed setting 0 / animations off: frame sources idle at once | `anim_off` |
 | Tooltips fade as one surface: the body never flashes the border colour [11-11] | `tooltip_flash` (the dock tooltip, filmed at speed 8; every label pill and the tile's close button share its ring drawing) |
 

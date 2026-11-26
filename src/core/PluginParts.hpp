@@ -84,6 +84,7 @@ using namespace Hyprutils::String;
 #include "Compat.hpp"
 #include "Integration.hpp"
 #include "SettingsApp.hpp"
+#include "TrayIcon.hpp"
 #include "AppSearch.hpp"
 #include "SearchBackend.hpp"
 #include "Config.hpp"
