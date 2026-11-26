@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Remove Hyprdrive: everything scripts/install-fragments.sh put in place.
 #
-#   - the plugin:        $PREFIX/lib/hyprdrive/ (PREFIX default ~/.local)
+#   - the plugin:        $PREFIX/lib/hyprdrive/ (PREFIX default ~/.local), the
+#                        tray icon's helper (hyprdrive-tray) with it; a running
+#                        one ends with the session, like the loaded plugin
 #   - the CLIs:          $PREFIX/bin/hyprdrive-integration, hyprdrive-layout-cycle
 #   - the settings app:  $PREFIX/bin/hyprdrive-settings, $PREFIX/share/hyprdrive,
 #                        its .desktop entry (plain Hyprland installs)

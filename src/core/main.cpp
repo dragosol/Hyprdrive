@@ -746,6 +746,9 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     SearchProviders::setActivation([] { return Hyprdrive::Integration::omarchy(); });
     // `hyprctl hyprdrive-theme`: the derived palette, for the settings app.
     Hyprdrive::SettingsApp::init();
+    // The tray icon off Omarchy (TrayIcon.hpp): a helper process it starts and
+    // stops; looks at the setting on every config reload.
+    Hyprdrive::TrayIcon::init();
     // The "mosaic" layout (Mosaic.hpp). Registered whether or not the panel has
     // enabled it: a desktop whose saved layout is mosaic must find it at login.
     Hyprdrive::Mosaic::registerLayout(HYPRDRIVE_HANDLE);
@@ -878,6 +881,7 @@ APICALL EXPORT void PLUGIN_EXIT() {
     Hyprdrive::OwnSizeTile::shutdown();
     Hyprdrive::Integration::shutdown(); // its hyprctl lambda lives in this .so
     Hyprdrive::SettingsApp::shutdown(); // likewise
+    Hyprdrive::TrayIcon::shutdown();    // closes the helper's lifeline: it exits
     // FIRST: Hyprland hands every mosaic desktop back to its default layout and
     // destroys our algorithm objects -- while their code is still mapped.
     Hyprdrive::Intent::shutdown();

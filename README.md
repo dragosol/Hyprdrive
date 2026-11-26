@@ -464,6 +464,19 @@ files.
 - **Omarchy:** the settings are a panel in Omarchy's bar instead
   (`dragos.hyprdrive`), and `hyprdrive-settings` hands over to it.
 
+**Tray icon.** Hyprdrive puts its mark in your bar's tray (waybar, Quickshell
+bars, KDE and any other StatusNotifierItem tray): click it for the settings;
+right-click for Settings..., Open Overview, Check for Updates..., About
+Hyprdrive (the version) and Quit Tray Icon. Quit hides it until you turn
+**Settings > General > Show tray icon** back on (on by default; also
+`plugin:hyprdrive:general:tray_icon`). The icon is a small helper,
+`$PREFIX/lib/hyprdrive/hyprdrive-tray`, which the plugin starts and stops: it
+talks D-Bus so the compositor never has to, ends with the plugin or the
+session, and only one runs at a time (its lock is in `$XDG_RUNTIME_DIR`). It
+is drawn in your theme's text colour. Your bar needs a tray for it to show; on
+Omarchy the bar button above is the icon and has the same menu.
+`HYPRDRIVE_TRAY=0` in Hyprland's environment never starts it.
+
 ## Omarchy integration
 
 Hyprdrive decides once per session, and again on every config reload, whether
