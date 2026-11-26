@@ -52,6 +52,13 @@ Tap Super (press and release, no other key), or swipe up with 3 fingers:
   pointer. Click it and the desktops with windows close ranks on that monitor
   (`strip_cleanup_button`, on by default).
 
+  **Right-click a desktop** in the strip for its menu (the dock's menu, opened
+  there): Move Left / Move Right, New Desktop After This, Move Windows to
+  another desktop (or a new empty one), its Layout (Dwindle, Scrolling, Mosaic
+  while Mosaic is on), Remove This Desktop for an empty one, Clear Empty
+  Desktops, and Close All Windows, which asks again first. Right-dragging a
+  desktop still moves it.
+
 - **Hold to swap:** drag a window over another one and hold it there. Let go
   and the two trade places (`drag:hold_to_swap`, on by default). Works between
   windows of the same desktop in every layout, the Mosaic canvas included.
@@ -72,6 +79,19 @@ Tap Super (press and release, no other key), or swipe up with 3 fingers:
   4K one, so the windows keep the room. Text and click targets shrink by a
   tenth at most. A number from 0.5 to 1 picks one size for every monitor; `1`,
   the default, is the full size everywhere.
+- **Right-click a search result** (or press the Menu key or Shift+F10 on the
+  selected one) for what it can do: Open and its other actions (New Window,
+  Quick Look, Show in File Manager, Copy Path, Add to Dock, Move Window to This
+  Desktop, Close Window), **Suggest First for "what you typed"** -- it comes
+  first for that, and for what you type on from it, with a pin on its row --
+  **Never Show This**, Never Show a whole kind of suggestion (AI agents, the
+  calculator, Define and Translate, web search), and Copy Name.
+- **Search learns** (`search:learn`, on by default): run a result that was
+  not first for what you typed, twice, and it comes first for that. A pin
+  beats what was learned; Never Show beats both. Unused for 60 days, a lesson
+  is forgotten. The pins, hidden results and lessons live in
+  `~/.local/state/hyprdrive/search` (private to you), and Settings > Search
+  lists them, with a way to undo each and to forget everything learned.
 - **Search results text size** (`search:results_text_size`): small, default,
   large, larger, or custom with a slider from 80% to 150%
   (`search:results_text_scale`). It sizes the results under the search bar --
@@ -410,7 +430,8 @@ login.
 
 Every option has a row in the settings: one animation curve and speed for
 everything, per-animation motion blur, a trackpad gesture editor, dock and
-overview options, Mosaic, dock icons, a Keybinds section that shows every
+overview options, a Search section (what the search shows, what it suggests
+first, what it hides and has learned), Mosaic, dock icons, a Keybinds section that shows every
 Hyprdrive bind as it is bound right now (and lets you change it), and
 AC/battery performance profiles. The
 same keys are plain Lua in `~/.config/hypr/hyprdrive/` if you would rather edit
@@ -546,7 +567,7 @@ end
 Hyprdrive only goes online for the four features below. The native install
 switches the two search tools on, but they send nothing until you type
 `define` or `tr`; the icon download only runs when you open it in the settings.
-Turn the search tools off in Settings > Overview > Search.
+Turn the search tools off in Settings > Search.
 
 | setting | sends | to |
 | --- | --- | --- |
