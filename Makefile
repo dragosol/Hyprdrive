@@ -170,6 +170,10 @@ endif
 	mv -f $(PREFIX)/lib/hyprdrive/.hyprdrive.so.new $(PREFIX)/lib/hyprdrive/hyprdrive.so
 	install -Dm644 assets/scratchpad-symbolic.svg $(PREFIX)/lib/hyprdrive/scratchpad-symbolic.svg
 	install -Dm755 ui/bin/agent-run $(PREFIX)/lib/hyprdrive/agent-run
+	# The layout cycle beside the .so too: the overview's desktop menu (Layout)
+	# runs it from there, as search runs agent-run. Off Omarchy the fragments
+	# step below replaces it with its link to $(PREFIX)/bin/hyprdrive-layout-cycle.
+	install -Dm755 ui/bin/hd-layout-cycle $(PREFIX)/lib/hyprdrive/hd-layout-cycle
 	PREFIX="$(PREFIX)" bash scripts/install-fragments.sh
 
 uninstall:
