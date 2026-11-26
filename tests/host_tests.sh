@@ -69,6 +69,11 @@
 #                     it would put two desktops on one number or one below 1
 #                     (shift(0, -1)); heal pulls apart desktops sharing one;
 #                     compactMoves numbers the desktops with windows 1..N.
+#   search_prefs_test  SearchPrefsModel.hpp: the search's pins, Never Show and
+#                     learning -- pin > learned > default, the prefix rule, the
+#                     threshold and its decrement, 60-day expiry, the caps, the
+#                     file round trip, a damaged or newer file -- and the store
+#                     written 0600 through StoreFile.hpp (never via a symlink).
 #   overview_menu_model_test  OverviewMenuModel.hpp + OverlayMenu.hpp: the strip's
 #                     desktop menu and a search result's menu for each set of
 #                     facts, every strip action against a stub, Close All's
@@ -245,6 +250,7 @@ run desktop_switch_test tests/unit/desktop_switch_test.cpp
 run row_test tests/unit/row_test.cpp
 run desktop_plan_test tests/unit/desktop_plan_test.cpp
 run strip_cleanup_test tests/unit/strip_cleanup_test.cpp
+run search_prefs_test tests/unit/search_prefs_test.cpp
 run overview_menu_model_test tests/unit/overview_menu_model_test.cpp
 run desktop_rows_test tests/unit/desktop_rows_test.cpp
 run placement_model_test tests/unit/placement_model_test.cpp

@@ -1,6 +1,7 @@
 #include "PluginParts.hpp"
 #include "FunctionHooks.hpp"
 #include "IdentityDebug.hpp"
+#include "SearchPrefs.hpp"
 using namespace PluginDetail;
 
 namespace PluginDetail {
@@ -177,6 +178,10 @@ SDispatchResult onDebugDispatcher(std::string arg) {
         return {.success = false, .error = overviewStripCleanupReport(nullptr)};
     if (TOPIC == "dockmenu")
         return {.success = false, .error = Hyprdrive::Dock::debugMenuReport(Desktop::focusState()->monitor())};
+    // `searchprefs`: the search's pins, hidden results and lessons (SearchPrefs.hpp):
+    // the file, the counts, what is still owed to it.
+    if (TOPIC == "searchprefs")
+        return {.success = false, .error = Hyprdrive::SearchPrefs::report()};
     if (TOPIC == "desktop")
         return {.success = false, .error = Hyprdrive::DesktopSwitch::debugReport()};
     // `rows`: each monitor's row of desktops -- Omarchy's workspace blocks on
