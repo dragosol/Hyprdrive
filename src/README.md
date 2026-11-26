@@ -15,7 +15,7 @@ One compiled plugin (`hyprdrive.so`). Each folder is one subsystem; every
 | `desktops/` | switching and reordering desktops, and the strip that shows them |
 | `motion/` | flights between two places, motion blur, the shared curves, border fades |
 | `input/` | trackpad gestures: raw fingers, swipe models, the gesture driver |
-| `platform/` | what differs between a plain Hyprland desktop and Omarchy: detection, theme sources, fonts, the settings app |
+| `platform/` | what differs between a plain Hyprland desktop and Omarchy: detection, theme sources, fonts, the settings app, the tray icon's helper (TrayIcon; the helper itself is `ui/tray/`) |
 | `debug/` | the `hyprdrive:debug` instruments: profiler, synthetic gestures, log paths |
 
 THE SEARCH is one module with one explicit session (`Search::CSession`,

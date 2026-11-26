@@ -84,6 +84,23 @@ else
     echo "install-fragments: no hyprdrive.so -- run make all first, then re-run this" >&2
 fi
 
+# THE TRAY ICON's helper (src/platform/TrayIcon.hpp), beside the .so, where the
+# plugin looks for it. Installed on Omarchy too, where the plugin never starts
+# it (the bar button is the icon there). Renamed into place: a running helper
+# keeps the file it was started from, and the next start takes the new one.
+if [ -f "$ROOT/.build/hyprdrive-tray" ]; then
+    mkdir -p "$LIBDIR"
+    TMP_TRAY=$LIBDIR/.hyprdrive-tray.$$
+    install -m755 "$ROOT/.build/hyprdrive-tray" "$TMP_TRAY"
+    if [ -z "${KEEP_DEBUG:-}" ] && command -v strip >/dev/null 2>&1; then
+        strip --strip-debug "$TMP_TRAY"
+    fi
+    mv -f "$TMP_TRAY" "$LIBDIR/hyprdrive-tray"
+    echo "tray icon: $LIBDIR/hyprdrive-tray (Settings > General > Show tray icon)"
+else
+    echo "install-fragments: no .build/hyprdrive-tray -- run make all first for the tray icon" >&2
+fi
+
 # The require line. Omarchy puts ~/.config on package.path, so its configs say
 # require("hypr.hyprdrive") and that is what an Omarchy install keeps writing.
 # Plain Hyprland only has the config dir itself (~/.config/hypr/?.lua), where

@@ -108,5 +108,32 @@ check "omarchy: no plain notify-send" bash -c "! grep -q '^notify-send' '$LOG'"
 FAKE_WS=special FAKE_LAYOUT=dwindle FAKE_MOSAIC=on FAKE_NOTIFIER=false FAKE_DESKTOP=none PATH=$FAKE /bin/bash "$SCRIPT" 2>/dev/null; rc=$?
 check "a non-numeric workspace is refused" [ $rc != 0 ]
 
+# --set WORKSPACE LAYOUT: the overview's desktop menu (Layout). That desktop,
+# not the active one; the same fragment and live rule; anything but a number
+# and one of the three layouts refused before anything runs.
+setrun() { # mosaic desktop args...
+    : > "$LOG"
+    local m=$1 d=$2; shift 2
+    FAKE_WS=99 FAKE_LAYOUT=dwindle FAKE_MOSAIC=$m FAKE_NOTIFIER=false FAKE_DESKTOP=$d PATH=$FAKE /bin/bash "$SCRIPT" "$@" 2>/dev/null
+}
+setrun on none --set 7 scrolling; rc=$?
+check "--set: exit 0" [ $rc = 0 ]
+check "--set: that desktop, live" logged 'hyprctl eval hl.workspace_rule({ workspace = "7", layout = "scrolling" })'
+check "--set: never asked the active workspace" bash -c "! grep -q 'activeworkspace' '$LOG'"
+check "--set: persisted in the fragment" grep -qF 'hl.workspace_rule({ workspace = "7", layout = "scrolling" })' "$FRAG"
+setrun on none --set 8 mosaic
+check "--set mosaic while Mosaic is on" logged 'layout = "mosaic"'
+setrun off none --set 8 mosaic; rc=$?
+check "--set mosaic refused while Mosaic is off" [ $rc = 2 ]
+check "--set mosaic off: nothing applied" bash -c "! grep -q 'eval' '$LOG'"
+for bad in "7;id dwindle" "7 dwindle;id" "-1 dwindle" "7 master" "7" "7 dwindle extra" '$(id) dwindle'; do
+    # shellcheck disable=SC2086
+    setrun on none --set $bad; rc=$?
+    check "--set refuses: $bad" [ $rc = 2 ]
+done
+check "--set refused: nothing reached hyprctl" bash -c "! grep -q 'eval' '$LOG'"
+setrun on omarchy --set 5 dwindle
+check "--set on omarchy: Omarchy's state file" grep -qx 'hl.workspace_rule({ workspace = "5", layout = "dwindle" })' "$HOME/.local/state/omarchy/workspace-layouts/5.lua"
+
 echo "layout_cycle_test: $([ $fails = 0 ] && echo OK || echo "$fails FAILED")"
 exit $((fails > 0))

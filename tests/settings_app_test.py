@@ -402,5 +402,20 @@ console.log(JSON.stringify([c.chordFromEvent(M, 0x4b, 45).chord, c.chordFromEven
           o == ["SUPER + K", "SUPER + SHIFT + 1", "SUPER + ALT + COMMA", "", "Super + Comma", ["SUPER"]]
           and all(na.canon_chord(x) == x for x in o[:3]), o or r.stderr)
 
+# Every `when` in Schema.js has its case in BOTH rowEnabled copies: a missing
+# case falls to `default: return true`, and the row is live when it must be
+# dimmed (1.9.70: the two "Custom size" sliders stayed live with a preset
+# picked in the standalone app).
+import re as _re
+def _when_cases(path):
+    src = (ROOT / path).read_text()
+    body = src[src.index("function rowEnabled"):]
+    body = body[:body.index("default: return true")]
+    return set(_re.findall(r'case "(\w+)":', body))
+_whens = set(_re.findall(r'when: "(\w+)"', (ROOT / "ui" / "Schema.js").read_text()))
+for _page in ("ui/HyprdrivePanel.qml", "ui/settings/SettingsPage.qml"):
+    _missing = sorted(_whens - _when_cases(_page))
+    check("every Schema.js `when` has a rowEnabled case in " + _page, not _missing, " ".join(_missing))
+
 print("settings_app_test: %s" % ("OK" if not fails else "%d FAILED" % fails))
 sys.exit(1 if fails else 0)

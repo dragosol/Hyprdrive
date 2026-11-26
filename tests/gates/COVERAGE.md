@@ -9,7 +9,7 @@ the part named, not all of the row. "Not covered" says why.
 Run all: `make gates` (or `tests/gates/run.sh`). Each gate's header comment
 lists its asserts and the control that makes it fail.
 
-Covered: **38 of 77** rows (31 fully, 7 partly); 39 not covered, each with its reason.
+Covered: **39 of 78** rows (32 fully, 7 partly); 39 not covered, each with its reason.
 
 ## Mosaic (pure)
 
@@ -33,6 +33,7 @@ Covered: **38 of 77** rows (31 fully, 7 partly); 39 not covered, each with its r
 | Super+T toggles a fixed-size window between tiled-at-own-size and floating [11-10] | `own_size_tile` (older gate, still run by `run.sh`) |
 | Spawn animation matches dwindle's (right size from frame one) [10-29] | not covered: needs a filmed first frame (wf-recorder); a one-shot grim returns stale frames |
 | "Maximize from dock" keeps its own animation [10-29] | not covered: motion |
+| Stacks in columns (`mosaic:stack_columns`, off by default): a Super+drag held above/below a window 2 s lights the group, the drop stacks them in one column placed as one; under 2 s, moving away, or dragging one out = plain Mosaic [11-26] | `mosaic_stack` (1: a short hold is pixel- and box-identical to plain Mosaic; 2, 3: lit, then a column of 2 and of 3; 4: moved away = out, plain drop; 5: dragged out = plain drop; 6: spam; 7: on the canvas) |
 
 ## Hybrid tiling
 
@@ -118,7 +119,9 @@ Covered: **38 of 77** rows (31 fully, 7 partly); 39 not covered, each with its r
 | Search: click-to-open off by default; selection colour distinguishable; easter egg toggle [10-08, 10-24, 11-04] | not covered here: defaults host-tested (`config_defaults_test.py`); old `g1`, `g5` |
 | Search session contract (refactor p3/search): typing lists rows, auto-selects the first app, opens the band and docks the pill; arrows/Tab walk search/results/tiles/desktops; Backspace; Escape clears then closes; no match; the live field; the strip label with results; a fresh session after close + reopen | `search_keys` (state from `hyprdrive:debug search`); controls: one-line builds in `search_controls/` (re-aimed at the same product lines after the stage-2 refactor moved them into src/search/) |
 | Search activation: Return focuses a running app's window, launches one that is not running, picks the keyboard's tile; a click on a row | `search_activate` |
+| Search power and session actions (`search:power_actions`, 11-26): lock / log out / restart / shut down / hibernate offer their rows; Lock runs at once, the others ask ("Press Enter again") and Escape, typing, a selection move or the 4 s timeout cancel; the exact argv run (stub programs, nothing real); Hibernate follows logind; the setting off | `search_power`; control: `search_controls/power_confirm_off.patch`; rules host-tested in `power_actions_test` |
 | Search with two outputs: one query/selection, each output its own pane and grid filter, Escape twice clears and closes both | `search_monitors` |
+| Search hand-off [11-26]: a window promoted off a neighbouring desktop's card starts from where that card drew it, and released back (Escape or BackSpace) ends exactly where the card draws it -- no snap at either end; re-typed mid-release it turns around where it is | `search_handoff` (painted boxes per frame from the grid trace's `tile` lines; mosaic + scrolling); control: `search_controls/filter_handoff.patch`. Rig 11-26 (g70f, 60 Hz): 11/11 on the native and Omarchy builds; both controls fail 1, 3, 4 (scrolling release lands 526 px off the card) |
 | Search on a short screen with a top bar (1920x1200 at 1.0667): typing never docks the pill below its rest y; hovering a strip desktop lifts the pill as far as the label needs, even off the screen, and it settles back off the strip [11-19] | `search_short_screen`; control: the build before the fix (32a44d1) |
 | The overview's proportions (`ui_scale` auto): on every screen from 1280x800 to 4K and portrait, with a top bar, the search row, results and strip stay within their share of the screen (the design's bounds), and pill, strip label, results, plate and grid never overlap; the inspector goes below 1200 logical px of width; 3840x2160 is unchanged [11-19] | `overview_proportions`; control: `ui_scale = 1` (the old fixed sizes) |
 | The search results' own text size (`search:results_text_size`, #19): at larger and custom 150%, on 1920x1080 and 2880x1800 at 1.6, the rows, headings, gaps and preview pane grow with the text -- no heading meets its first row, no row text or preview line is clipped, the preview keeps default's lines when the card keeps default's rows, and the card stays on screen above the strip [11-24] | `search_results_text`; control: `search_controls/results_rows_fixed.patch` (the text grows, the rows do not) |
@@ -132,6 +135,7 @@ Covered: **38 of 77** rows (31 fully, 7 partly); 39 not covered, each with its r
 | Super+scroll through desktops options; Super+D show desktop [10-15, 11-02, 11-10] | not covered: binds are user config; next batch with explicit binds |
 | `hyprdrive load|unload|update|reload` CLI [10-24, 11-04] | partly: `lifecycle` (the unload/load the CLI does, three times, no core); the CLI script itself is host-tested (`update_cli_test.py`) |
 | "Update available!" marketplace-aware flow [11-04] | not covered: network + Omarchy |
+| Tray icon off Omarchy: one helper, follows the setting on reload, no respawn of a dead one, gone on unload; menu Open Overview and Quit [11-26] | `tray` (written 2026-11-26, not yet run on the rig); the helper alone is host-tested (`tray_helper_test.py`) |
 | Speed setting 0 / animations off: frame sources idle at once | `anim_off` |
 | Tooltips fade as one surface: the body never flashes the border colour [11-11] | `tooltip_flash` (the dock tooltip, filmed at speed 8; every label pill and the tile's close button share its ring drawing) |
 

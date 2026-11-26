@@ -45,6 +45,11 @@ Tap Super (press and release, no other key), or swipe up with 3 fingers:
 
   ![Just start typing: apps, windows and files in one search](https://hyprdrive.shastasia.com/readme/search.gif)
 
+- **Power and session actions** (`search:power_actions`, on by default): type
+  lock, log out, restart, shut down or hibernate and that action comes up, run
+  with whatever this system has (Omarchy's own commands, else uwsm, loginctl or
+  systemctl). All but Lock ask for a second Enter first.
+
 - A **workspace strip**. Drag a tile onto a strip cell and the window moves
   there. Drop it on the empty cell and it gets a desktop of its own.
 
@@ -54,6 +59,13 @@ Tap Super (press and release, no other key), or swipe up with 3 fingers:
   others, a **Clean Up Empty Desktops** button appears under it, by the
   pointer. Click it and the desktops with windows close ranks on that monitor
   (`strip_cleanup_button`, on by default).
+
+  **Right-click a desktop** in the strip for its menu (the dock's menu, opened
+  there): Move Left / Move Right, New Desktop After This, Move Windows to
+  another desktop (or a new empty one), its Layout (Dwindle, Scrolling, Mosaic
+  while Mosaic is on), Remove This Desktop for an empty one, Clear Empty
+  Desktops, and Close All Windows, which asks again first. Right-dragging a
+  desktop still moves it.
 
 - **Hold to swap:** drag a window over another one and hold it there. Let go
   and the two trade places (`drag:hold_to_swap`, on by default). Works between
@@ -75,6 +87,19 @@ Tap Super (press and release, no other key), or swipe up with 3 fingers:
   4K one, so the windows keep the room. Text and click targets shrink by a
   tenth at most. A number from 0.5 to 1 picks one size for every monitor; `1`,
   the default, is the full size everywhere.
+- **Right-click a search result** (or press the Menu key or Shift+F10 on the
+  selected one) for what it can do: Open and its other actions (New Window,
+  Quick Look, Show in File Manager, Copy Path, Add to Dock, Move Window to This
+  Desktop, Close Window), **Suggest First for "what you typed"** -- it comes
+  first for that, and for what you type on from it, with a pin on its row --
+  **Never Show This**, Never Show a whole kind of suggestion (AI agents, the
+  calculator, Define and Translate, web search), and Copy Name.
+- **Search learns** (`search:learn`, on by default): run a result that was
+  not first for what you typed, twice, and it comes first for that. A pin
+  beats what was learned; Never Show beats both. Unused for 60 days, a lesson
+  is forgotten. The pins, hidden results and lessons live in
+  `~/.local/state/hyprdrive/search` (private to you), and Settings > Search
+  lists them, with a way to undo each and to forget everything learned.
 - **Search results text size** (`search:results_text_size`): small, default,
   large, larger, or custom with a slider from 80% to 150%
   (`search:results_text_scale`). It sizes the results under the search bar --
@@ -143,13 +168,20 @@ Tap Super (press and release, no other key), or swipe up with 3 fingers:
   rounding. Click a preview to go to that window.
 - **Minimize and restore** fly into the icon and back out, motion-blurred.
 - **Right-click** an app for its windows, its desktop actions and moving its
-  windows to another desktop.
+  windows to another desktop. Type with the menu open to filter its windows
+  and options; arrows and Return pick, Esc clears the filter, then closes
+  (`dock:menu_filter`, on by default). With several windows open, each window
+  row has its own Maximize and Fullscreen buttons.
 - **Out of the way of fullscreen apps:** by default the dock keeps away from
   fullscreen games and the screensaver, and it never takes the keyboard or the
   mouse from a game. Settings > Dock > Visibility has "Hide dock over all
   fullscreen windows" (`dock:hide_over_fullscreen`, off) and "Keep it away
   from games and the screensaver" (`dock:hide_over_games`, on). For one app,
   right-click its icon > Get Info > Hide Dock in Fullscreen.
+- **Attention, per app:** right-click an app > Get Info > "Focus When It Needs
+  Attention" brings its window up as soon as it asks for attention; "Never Ask
+  for Attention" ignores its requests (no jump, no "Needs attention", no focus).
+  Ticking one clears the other; both are off by default.
 - **Open maximized or fullscreen:** an app's right-click menu can open it
   maximized, fullscreen, or always in fullscreen. Window previews have their
   own right-click menu and a close button.
@@ -191,6 +223,11 @@ mosaic once they fit again. Each app's size is remembered.
 - **Rearrange by dragging:** Super+drag a window and drop it. It lands on the
   side of the cluster you dropped it on, or in the middle when the others can
   close around it, and the other windows hold still until you let go.
+- **Stack windows in columns** (off by default, `mosaic:stack_columns`):
+  Super+drag a window and hold it above or below another for two seconds
+  (`mosaic:stack_hold_ms`). The two light up as a group; let go and they stack
+  in one column, which the mosaic places like one window. Move away before
+  letting go to cancel, and drag a window out of the column to unstack it.
 - **Resize from any corner or edge** (Super+drag there, or a plain drag on a
   corner): the other windows hold still while you drag, in the cluster and in
   the tiles alike, and settle when you let go.
@@ -413,7 +450,8 @@ login.
 
 Every option has a row in the settings: one animation curve and speed for
 everything, per-animation motion blur, a trackpad gesture editor, dock and
-overview options, Mosaic, dock icons, a Keybinds section that shows every
+overview options, a Search section (what the search shows, what it suggests
+first, what it hides and has learned), Mosaic, dock icons, a Keybinds section that shows every
 Hyprdrive bind as it is bound right now (and lets you change it), and
 AC/battery performance profiles. The
 same keys are plain Lua in `~/.config/hypr/hyprdrive/` if you would rather edit
@@ -435,6 +473,19 @@ files.
   this branch; tell us what breaks.
 - **Omarchy:** the settings are a panel in Omarchy's bar instead
   (`dragos.hyprdrive`), and `hyprdrive-settings` hands over to it.
+
+**Tray icon.** Hyprdrive puts its mark in your bar's tray (waybar, Quickshell
+bars, KDE and any other StatusNotifierItem tray): click it for the settings;
+right-click for Settings..., Open Overview, Check for Updates..., About
+Hyprdrive (the version) and Quit Tray Icon. Quit hides it until you turn
+**Settings > General > Show tray icon** back on (on by default; also
+`plugin:hyprdrive:general:tray_icon`). The icon is a small helper,
+`$PREFIX/lib/hyprdrive/hyprdrive-tray`, which the plugin starts and stops: it
+talks D-Bus so the compositor never has to, ends with the plugin or the
+session, and only one runs at a time (its lock is in `$XDG_RUNTIME_DIR`). It
+is drawn in your theme's text colour. Your bar needs a tray for it to show; on
+Omarchy the bar button above is the icon and has the same menu.
+`HYPRDRIVE_TRAY=0` in Hyprland's environment never starts it.
 
 ## Omarchy integration
 
@@ -549,7 +600,7 @@ end
 Hyprdrive only goes online for the four features below. The native install
 switches the two search tools on, but they send nothing until you type
 `define` or `tr`; the icon download only runs when you open it in the settings.
-Turn the search tools off in Settings > Overview > Search.
+Turn the search tools off in Settings > Search.
 
 | setting | sends | to |
 | --- | --- | --- |
