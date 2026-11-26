@@ -21,7 +21,7 @@
 #      frames per cycle): a hand-off that is continuous because nothing moved
 #      proves nothing
 #   3. a type-then-BackSpace-to-empty cycle: the same two hand-offs
-#   4. re-typed mid-release: the turning frame moves hfx no further than the
+#   4. re-typed mid-release (reflow lengthened to 1500 ms for this check): the turning frame moves hfx no further than the
 #      release was already moving it per frame (+ TOL): it turns around where
 #      it is, it is not put back somewhere else
 # TOL = 2 render px (the transform rounds each box).
@@ -88,20 +88,20 @@ one_layout() {
         $R tap Escape >/dev/null; until_s 2 '[ -z "$(sq)" ]'; sleep 0.9
     done
     tiles > "$GOUT/$L-cycles.tiles"
-    local P R
-    P=$(handoffs H P); R=$(handoffs R H)
-    echo "$P" > "$GOUT/$L-promote.txt"; echo "$R" > "$GOUT/$L-release.txt"
+    local P REL
+    P=$(handoffs H P); REL=$(handoffs R H)
+    echo "$P" > "$GOUT/$L-promote.txt"; echo "$REL" > "$GOUT/$L-release.txt"
     check "1: $L: three promotions, each first frame within $TOL px of hfx on its card" \
         "$( [ "$(echo "$P" | grep -c .)" -ge 3 ] && [ "$(echo "$P" | maxcol 2)" -le "$TOL" ] && [ "$(echo "$P" | maxcol 1)" = 1 ] && echo 1 || echo 0)" \
         "promotion hand-offs (frame gap, max px delta, own-card frames before): $(echo "$P" | tr '\n' ';')"
     check "1: $L: three releases, each last frame within $TOL px of hfx back on its card" \
-        "$( [ "$(echo "$R" | grep -c .)" -ge 3 ] && [ "$(echo "$R" | maxcol 2)" -le "$TOL" ] && [ "$(echo "$R" | maxcol 1)" = 1 ] && echo 1 || echo 0)" \
-        "release hand-offs (frame gap, max px delta, released frames): $(echo "$R" | tr '\n' ';')"
+        "$( [ "$(echo "$REL" | grep -c .)" -ge 3 ] && [ "$(echo "$REL" | maxcol 2)" -le "$TOL" ] && [ "$(echo "$REL" | maxcol 1)" = 1 ] && echo 1 || echo 0)" \
+        "release hand-offs (frame gap, max px delta, released frames): $(echo "$REL" | tr '\n' ';')"
     local PR
     PR=$(handoffs P R)
     check "2: $L: both ways animated (>= 6 promoted and >= 6 released frames per cycle)" \
-        "$( [ "$(echo "$PR" | mincol 3)" -ge 6 ] && [ "$(echo "$R" | mincol 3)" -ge 6 ] && echo 1 || echo 0)" \
-        "promoted runs: $(echo "$PR" | awk '{print $3}' | tr '\n' ' ') released runs: $(echo "$R" | awk '{print $3}' | tr '\n' ' ')"
+        "$( [ "$(echo "$PR" | mincol 3)" -ge 6 ] && [ "$(echo "$REL" | mincol 3)" -ge 6 ] && echo 1 || echo 0)" \
+        "promoted runs: $(echo "$PR" | awk '{print $3}' | tr '\n' ' ') released runs: $(echo "$REL" | awk '{print $3}' | tr '\n' ' ')"
 
     # 3. BackSpace to empty
     clear_trace; sleep 0.2
@@ -109,17 +109,21 @@ one_layout() {
     for n in 1 2 3; do $R tap BackSpace >/dev/null; done
     until_s 2 '[ -z "$(sq)" ]'; sleep 0.9
     tiles > "$GOUT/$L-backspace.tiles"
-    P=$(handoffs H P); R=$(handoffs R H)
+    P=$(handoffs H P); REL=$(handoffs R H)
     check "3: $L: BackSpace to empty: promotion and release hand-offs within $TOL px" \
-        "$( [ -n "$P" ] && [ -n "$R" ] && [ "$(echo "$P" | maxcol 2)" -le "$TOL" ] && [ "$(echo "$R" | maxcol 2)" -le "$TOL" ] && [ "$(echo "$P$R" | awk '{print $1}' | sort -u | tr -d '\n')" = 1 ] && echo 1 || echo 0)" \
-        "promote: $(echo "$P" | tr '\n' ';') release: $(echo "$R" | tr '\n' ';')"
+        "$( [ -n "$P" ] && [ -n "$REL" ] && [ "$(echo "$P" | maxcol 2)" -le "$TOL" ] && [ "$(echo "$REL" | maxcol 2)" -le "$TOL" ] && [ "$(printf '%s\n%s\n' "$P" "$REL" | awk '{print $1}' | sort -u | tr -d '\n')" = 1 ] && echo 1 || echo 0)" \
+        "promote: $(echo "$P" | tr '\n' ';') release: $(echo "$REL" | tr '\n' ';')"
 
-    # 4. re-typed mid-release (~100 ms into a 225 ms release)
+    # 4. re-typed mid-release: the reflow lengthened for this check only
+    #    (1500 ms, so the release runs 1125 ms) so the rig's keystroke latency
+    #    lands the re-type inside it; restored after
+    cfg '{plugin={hyprdrive={mission_control_reflow_ms=1500}}}'; sleep 0.3
     clear_trace; sleep 0.2
-    $R type $T >/dev/null; until_s 4 "[ \"\$(sq)\" = $T ]"; sleep 0.8
-    $R tap Escape >/dev/null; sleep 0.05; $R type $T >/dev/null
-    until_s 4 "[ \"\$(sq)\" = $T ]"; sleep 0.8
-    $R tap Escape >/dev/null; until_s 2 '[ -z "$(sq)" ]'; sleep 0.9
+    $R type $T >/dev/null; until_s 4 "[ \"\$(sq)\" = $T ]"; sleep 2
+    $R tap Escape >/dev/null; sleep 0.35; $R type $T >/dev/null
+    until_s 4 "[ \"\$(sq)\" = $T ]"; sleep 2
+    $R tap Escape >/dev/null; until_s 2 '[ -z "$(sq)" ]'; sleep 1.5
+    cfg '{plugin={hyprdrive={mission_control_reflow_ms=300}}}'
     tiles > "$GOUT/$L-turn.tiles"
     local TU
     TU=$(turn | head -1)
