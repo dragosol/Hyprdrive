@@ -175,6 +175,7 @@ KEY_META = [
     _k(PLUGIN + "general:fullscreen_desktop", "enum", "general", "next", options=FULLSCREEN_DESKTOPS),
     _k(PLUGIN + "general:open_tiled", "bool", "general", False),
     _k(PLUGIN + "general:scratchpad_bar_exit", "bool", "general", True),
+    _k(PLUGIN + "general:scratchpad_fullscreen_desktop", "bool", "general", True),
     # The tray icon (src/platform/TrayIcon.hpp; Omarchy: ui/Panel.qml's bar
     # button). `reload`: the plugin starts or stops the helper on a config
     # reload, and the bar button re-reads it on one; a live hl.config is
