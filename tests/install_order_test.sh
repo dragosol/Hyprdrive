@@ -28,6 +28,7 @@ cp -r "$ROOT/ui" "$T/root/ui"
 head -c 300000 /dev/urandom > "$T/root/hyprdrive.so"
 mkdir -p "$T/root/.build"
 head -c 20000 /dev/urandom > "$T/root/.build/hyprdrive-tray"
+head -c 20000 /dev/urandom > "$T/root/.build/hyprdrive-ime"
 echo '-- the user config' > "$T/home/.config/hypr/hyprland.lua"
 
 cat > "$T/bin/mv" <<SH
@@ -64,5 +65,10 @@ check $? "4 the tray icon's helper is installed beside the plugin, 0755"
 [ -z "$(ls -A "$T/home/.local/lib/hyprdrive" | grep '^\.hyprdrive-tray')" ]
 check $? "4 no temporary file is left beside the helper"
 
-echo "install_order_test: 8 checks, $fails failed"
+cmp -s "$T/root/.build/hyprdrive-ime" "$T/home/.local/lib/hyprdrive/hyprdrive-ime" &&
+    [ "$(stat -c %a "$T/home/.local/lib/hyprdrive/hyprdrive-ime")" = 755 ] &&
+    [ -z "$(ls -A "$T/home/.local/lib/hyprdrive" | grep '^\.hyprdrive-ime')" ]
+check $? "5 the input-method helper is installed beside the plugin, 0755, no temporary file"
+
+echo "install_order_test: 9 checks, $fails failed"
 [ "$fails" = 0 ]

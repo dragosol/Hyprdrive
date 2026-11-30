@@ -62,6 +62,10 @@ LDLIBS   := $(shell pkg-config --libs libsystemd gio-2.0 gio-unix-2.0 fontconfig
 # The tray icon's helper (ui/tray/hyprdrive-tray.c): plain C on GIO, which the
 # plugin links already, so it adds no dependency.
 TRAY_FLAGS := $(shell pkg-config --cflags --libs gio-2.0 gio-unix-2.0)
+# The input-method helper (ui/ime/hyprdrive-ime.c): plain C on libwayland-client,
+# its two protocols generated from the XML vendored beside it.
+IME_FLAGS   := $(shell pkg-config --cflags --libs wayland-client)
+WL_SCANNER  := $(shell pkg-config --variable=wayland_scanner wayland-scanner 2>/dev/null || command -v wayland-scanner)
 endif
 
 ifeq ($(CXX),g++)
@@ -70,6 +74,9 @@ endif
 
 # The tray icon's helper (see its rule below).
 TRAY := .build/hyprdrive-tray
+# The input-method helper (see its rule below).
+IME := .build/hyprdrive-ime
+IME_PROTOS := text-input-unstable-v3 wlr-layer-shell-unstable-v1 xdg-shell # layer-shell names xdg_popup
 
 VERSION_HEADER = .build/PluginVersion.hpp
 VERSION_SCRIPT = scripts/generate-plugin-version.sh
@@ -83,7 +90,7 @@ VERSION_SCRIPT = scripts/generate-plugin-version.sh
 # the host tests: they cost a second, they need no compositor, and a pure
 # function that is only ever checked by photographing a tile is checked three
 # minutes and one fixture at a time.
-all: hyprdrive.so $(TRAY) check
+all: hyprdrive.so $(TRAY) $(IME) check
 
 hyprdrive.so: $(OBJS)
 	$(CXX) -shared $(OBJS) -o $@ $(LDLIBS)
@@ -95,6 +102,17 @@ TRAY_VERSION := $(shell sed -n 's/^ *"version": *"\([0-9A-Za-z.+-]*\)".*/\1/p' m
 $(TRAY): ui/tray/hyprdrive-tray.c ui/tray/tray-icon.h manifest.json
 	@mkdir -p .build
 	$(CC) -O2 -g -Wall -Wextra -std=gnu11 -DHYPRDRIVE_RELEASE='"$(TRAY_VERSION)"' -Iui/tray $< -o $@ $(TRAY_FLAGS)
+
+# INPUT METHODS in Hyprdrive's own text fields (src/core/Ime.hpp): an invisible
+# layer surface with text-input-v3 on it, at the field's caret. The plugin
+# starts it from beside the .so; without it the fields type as they always did.
+$(IME): ui/ime/hyprdrive-ime.c $(addprefix ui/ime/,$(addsuffix .xml,$(IME_PROTOS)))
+	@mkdir -p .build/ime
+	@for p in $(IME_PROTOS); do \
+	    $(WL_SCANNER) client-header ui/ime/$$p.xml .build/ime/$$p-client-protocol.h && \
+	    $(WL_SCANNER) private-code ui/ime/$$p.xml .build/ime/$$p-protocol.c || exit 1; \
+	done
+	$(CC) -O2 -g -Wall -Wextra -std=gnu11 -I.build/ime $< $(addprefix .build/ime/,$(addsuffix -protocol.c,$(IME_PROTOS))) -o $@ $(IME_FLAGS)
 
 # dock stacks C: the icons are #embed-ded, so their object depends on them.
 .build/BuiltinIcons.o: $(wildcard assets/icons/*.svg) assets/scratchpad-symbolic.svg
@@ -110,7 +128,7 @@ $(VERSION_HEADER): FORCE $(VERSION_SCRIPT)
 
 FORCE:
 
-check: hyprdrive.so $(TRAY)
+check: hyprdrive.so $(TRAY) $(IME)
 	bash scripts/symcheck.sh
 	bash scripts/keycheck.sh
 	bash scripts/gen_keys_table.sh --check

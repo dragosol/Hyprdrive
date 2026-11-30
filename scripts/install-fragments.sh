@@ -101,6 +101,22 @@ else
     echo "install-fragments: no .build/hyprdrive-tray -- run make all first for the tray icon" >&2
 fi
 
+# THE INPUT-METHOD HELPER (src/core/Ime.hpp), beside the .so too: the plugin
+# starts it while one of its text fields is up and an input method is running.
+# Renamed into place, as the tray's: a running helper keeps its old file.
+if [ -f "$ROOT/.build/hyprdrive-ime" ]; then
+    mkdir -p "$LIBDIR"
+    TMP_IME=$LIBDIR/.hyprdrive-ime.$$
+    install -m755 "$ROOT/.build/hyprdrive-ime" "$TMP_IME"
+    if [ -z "${KEEP_DEBUG:-}" ] && command -v strip >/dev/null 2>&1; then
+        strip --strip-debug "$TMP_IME"
+    fi
+    mv -f "$TMP_IME" "$LIBDIR/hyprdrive-ime"
+    echo "input methods: $LIBDIR/hyprdrive-ime (Settings > General > Use your input method)"
+else
+    echo "install-fragments: no .build/hyprdrive-ime -- run make all first for input methods in Hyprdrive's fields" >&2
+fi
+
 # The require line. Omarchy puts ~/.config on package.path, so its configs say
 # require("hypr.hyprdrive") and that is what an Omarchy install keeps writing.
 # Plain Hyprland only has the config dir itself (~/.config/hypr/?.lua), where

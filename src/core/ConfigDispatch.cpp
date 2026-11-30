@@ -108,10 +108,10 @@ SDispatcher* findDispatcher(const std::string_view name) {
             .name            = "debug",
             // `gesture .+`: the script is parsed by the topic itself
             // (DebugGestureScript.hpp), which reports a bad step precisely.
-            .argPattern      = std::regex{"^(frames|mem|motion|lockstate|exclusive|windows|glass|desktop|mosaicstack|rows|dockmenu|menutrace|menutrace clear|stripclean|scratchpad|search|searchprefs|type|type \\S+|activate \\S+|movehere \\S+|attention (0x)?[0-9a-f]+|tile \\S+|drawn \\S+|probe_draw (on|self|off)|xgeom|hooks|identity|press [0-9]+|ripple|ripple -?[0-9.]+ -?[0-9.]+|gesture [^\\n]+)$"},
+            .argPattern      = std::regex{"^(frames|mem|motion|lockstate|exclusive|windows|glass|desktop|mosaicstack|rows|dockmenu|menutrace|menutrace clear|stripclean|scratchpad|search|searchprefs|ime|type|type \\S+|activate \\S+|movehere \\S+|attention (0x)?[0-9a-f]+|tile \\S+|drawn \\S+|probe_draw (on|self|off)|xgeom|hooks|identity|press [0-9]+|ripple|ripple -?[0-9.]+ -?[0-9.]+|gesture [^\\n]+)$"},
             .defaultArg      = "frames",
             .typeArgError    = "expected a string argument",
-            .invalidArgError = "expected: frames | mem | motion | lockstate | exclusive | desktop | mosaicstack | rows | dockmenu | menutrace [clear] | stripclean | identity | scratchpad | search | searchprefs | type [text] | activate <class> | movehere <class> | attention <address> | tile <class> | drawn <class> | probe_draw on|self|off | press <keycode> | ripple [x y] | gesture <script>|state|stop",
+            .invalidArgError = "expected: frames | mem | motion | lockstate | exclusive | desktop | mosaicstack | rows | dockmenu | menutrace [clear] | stripclean | identity | scratchpad | search | searchprefs | ime | type [text] | activate <class> | movehere <class> | attention <address> | tile <class> | drawn <class> | probe_draw on|self|off | press <keycode> | ripple [x y] | gesture <script>|state|stop",
             .luaFunction     = [](lua_State* L) { return dispatcherFactoryLua(L, "debug"); },
             .luaLegacy       = [](lua_State* L) {
                 Hyprdrive::Compat::noteLegacyUse(Hyprdrive::Compat::ELegacy::LUA, "hl.plugin.scrolloverview.debug");
