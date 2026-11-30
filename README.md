@@ -45,6 +45,14 @@ Tap Super (press and release, no other key), or swipe up with 3 fingers:
 
   ![Just start typing: apps, windows and files in one search](https://hyprdrive.shastasia.com/readme/search.gif)
 
+- **Input methods** (`general:input_method`, on by default): with fcitx5, ibus
+  or another input method running, the search field, a dock menu's filter and
+  Rename and the stack pane type through it as any app's field does: the
+  composition shows underlined in the field, the candidate window sits under
+  the caret, and Enter, Escape and the arrows do what they always do once
+  nothing is being composed. With no input method running nothing changes.
+  Needs the `hyprdrive-ime` helper that `make install` puts beside the plugin.
+
 - **Power and session actions** (`search:power_actions`, on by default): type
   lock, log out, restart, shut down or hibernate and that action comes up, run
   with whatever this system has (Omarchy's own commands, else uwsm, loginctl or

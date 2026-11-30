@@ -1,4 +1,5 @@
 #include "PluginParts.hpp"
+#include "Ime.hpp"
 #include "FunctionHooks.hpp"
 #include "WindowPlacement.hpp"
 #include "Workers.hpp"
@@ -752,6 +753,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     // The tray icon off Omarchy (TrayIcon.hpp): a helper process it starts and
     // stops; looks at the setting on every config reload.
     Hyprdrive::TrayIcon::init();
+    Hyprdrive::Ime::init();
     // The "mosaic" layout (Mosaic.hpp). Registered whether or not the panel has
     // enabled it: a desktop whose saved layout is mosaic must find it at login.
     Hyprdrive::Mosaic::registerLayout(HYPRDRIVE_HANDLE);
@@ -887,6 +889,7 @@ APICALL EXPORT void PLUGIN_EXIT() {
     Hyprdrive::Integration::shutdown(); // its hyprctl lambda lives in this .so
     Hyprdrive::SettingsApp::shutdown(); // likewise
     Hyprdrive::TrayIcon::shutdown();    // closes the helper's lifeline: it exits
+    Hyprdrive::Ime::shutdown();         // its surface's focus handed back, its socket closed: it exits
     // FIRST: Hyprland hands every mosaic desktop back to its default layout and
     // destroys our algorithm objects -- while their code is still mapped.
     Hyprdrive::Intent::shutdown();

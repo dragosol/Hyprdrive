@@ -54,6 +54,10 @@ fi
 OUT=${GATES_OUT:-/tmp/hdg-run.$$}; mkdir -p "$OUT"
 SOD=$(mktemp -d /tmp/hdg-so.XXXX); chmod 755 "$SOD"
 install -m644 "$SO" "$SOD/hyprdrive.so"
+# The input-method helper beside it, where the plugin looks (tests/gates/ime.sh).
+for h in "$(dirname "$SO")/hyprdrive-ime" "$(dirname "$SO")/.build/hyprdrive-ime"; do
+    [ -x "$h" ] && { install -m755 "$h" "$SOD/hyprdrive-ime"; break; }
+done
 if [ -n "$CSO" ]; then case $CSO in /*) ;; *) CSO=$PWD/$CSO ;; esac; install -m644 "$CSO" "$SOD/control.so"; CSO=$SOD/control.so; fi
 cleanup() { rm -rf "$SOD"; rmdir "$OUT" 2>/dev/null || true; }
 trap cleanup EXIT

@@ -98,7 +98,7 @@ for p in pacman dnf zypper apt-get; do have $p && { PM=$p; break; }; done
 
 # Modules: the plugin's own (Makefile PKGS), and what hyprland.pc requires.
 LUA=$(sh "$HERE/scripts/lua_pc.sh" 2>/dev/null || echo lua)
-MODS="pixman-1 libdrm pangocairo cairo fontconfig libinput libudev wayland-server xkbcommon libsystemd gio-2.0 gio-unix-2.0
+MODS="pixman-1 libdrm pangocairo cairo fontconfig libinput libudev wayland-server wayland-client wayland-scanner xkbcommon libsystemd gio-2.0 gio-unix-2.0
       xcb $LUA aquamarine hyprcursor hyprgraphics hyprlang hyprutils egl xcb-render xcb-xfixes xcb-icccm xcb-composite xcb-res xcb-errors"
 TOOLS="c++ make pkg-config readelf python3 jq curl" # jq: the layout switcher and the fragments; curl: the search tools
 # Headers Hyprland's own headers include without hyprland.pc naming them.
@@ -137,7 +137,7 @@ pkg_for() {
             case $name in
                 c++) echo gcc ;; pkg-config) echo pkgconf ;; readelf) echo binutils ;; python3) echo python ;;
                 pixman-1) echo pixman ;; pangocairo) echo pango ;; libudev|libsystemd) echo systemd-libs ;;
-                wayland-server|wayland-scanner) echo wayland ;; xkbcommon) echo libxkbcommon ;;
+                wayland-server|wayland-client|wayland-scanner) echo wayland ;; xkbcommon) echo libxkbcommon ;;
                 gio-2.0|gio-unix-2.0) echo glib2 ;; lua*) echo lua ;; xcb|xcb-render|xcb-xfixes|xcb-composite|xcb-res) echo libxcb ;;
                 xcb-icccm) echo xcb-util-wm ;; xcb-errors) echo xcb-util-errors ;; egl) echo libglvnd ;;
                 *) echo "$name" ;;
@@ -147,7 +147,7 @@ pkg_for() {
                 c++) echo g++ ;; readelf) echo binutils ;; pixman-1) echo libpixman-1-dev ;; pangocairo) echo libpango1.0-dev ;;
                 cairo) echo libcairo2-dev ;; fontconfig) echo libfontconfig-dev ;; libinput) echo libinput-dev ;;
                 libudev) echo libudev-dev ;; libsystemd) echo libsystemd-dev ;; libdrm) echo libdrm-dev ;;
-                wayland-server|wayland-scanner) echo libwayland-dev ;; xkbcommon) echo libxkbcommon-dev ;;
+                wayland-server|wayland-client) echo libwayland-dev ;; wayland-scanner) echo libwayland-dev libwayland-bin ;; xkbcommon) echo libxkbcommon-dev ;;
                 gio-2.0|gio-unix-2.0) echo libglib2.0-dev ;; lua*) echo liblua5.4-dev ;; xcb) echo libxcb1-dev ;;
                 xcb-render) echo libxcb-render0-dev ;; xcb-xfixes) echo libxcb-xfixes0-dev ;; xcb-icccm) echo libxcb-icccm4-dev ;;
                 xcb-composite) echo libxcb-composite0-dev ;; xcb-res) echo libxcb-res0-dev ;; xcb-errors) echo libxcb-errors-dev ;;
