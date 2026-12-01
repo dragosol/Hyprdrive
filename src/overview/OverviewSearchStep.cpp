@@ -110,6 +110,8 @@ void COverview::renderSearch(PHLMONITOR monitor, float renderScale) {
     // focused with nothing typed (the root browse; see overviewSearchPaneUp).
     auto         FRAME       = Search::frameRows(SESSION, monitor, searchMonitorId(), [this] { return matchingWindowCount(); },
                                                  [&] { return overviewMainGridWindows(m_search, monitor->m_activeWorkspace, monitor).size(); });
+    // A result's open menu keeps its row the selection, wherever it is now.
+    holdResultMenuRow();
     const bool   QUERIED     = FRAME.queried;
     const bool   EMPTYRESULT = FRAME.emptyResult;
     const auto&  RESULTS     = FRAME.results;
