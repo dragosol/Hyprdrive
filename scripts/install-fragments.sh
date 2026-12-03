@@ -21,6 +21,11 @@
 # PREFIX so the loader finds the .so wherever it went.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+# The checkout this install is of. `hyprdrive update` installs from an export
+# of the checkout's commit (a scratch directory, removed after) and names the
+# checkout here: install.json records it as the source, and the marketplace
+# test below compares it. Every file is still taken from ROOT.
+CHECKOUT=${HYPRDRIVE_CHECKOUT:-$ROOT}
 PREFIX=${PREFIX:-$HOME/.local}
 CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}
 DEST=${1:-$CONFIG/hypr/hyprdrive}
@@ -162,13 +167,13 @@ echo "cli: $PREFIX/bin/hyprdrive-integration"
 install -Dm755 "$ROOT/ui/bin/hyprdrive" "$LIBDIR/hyprdrive"
 rm -f "$PREFIX/bin/hyprdrive"
 ln -s ../lib/hyprdrive/hyprdrive "$PREFIX/bin/hyprdrive"
-python3 - "$ROOT" "$PREFIX" <<'PY'
+python3 - "$ROOT" "$PREFIX" "$CHECKOUT" <<'PY'
 import json, os, pathlib, sys
-root, prefix = sys.argv[1:3]
+root, prefix, checkout = sys.argv[1:4]
 state = pathlib.Path(os.environ.get("XDG_STATE_HOME") or pathlib.Path.home() / ".local/state") / "hyprdrive"
 state.mkdir(parents=True, exist_ok=True)
 version = json.loads((pathlib.Path(root) / "manifest.json").read_text()).get("version", "")
-record = {"version": version, "source": root, "prefix": prefix}
+record = {"version": version, "source": checkout, "prefix": prefix}
 try:
     record["hyprland"] = (pathlib.Path(root) / "HYPRLAND_VERSION").read_text().strip()
 except OSError:
@@ -263,7 +268,7 @@ fi
 # ui/Panel.qml. The panel is already installed -- it IS this
 # checkout -- and copying ui/ over the clone's root would dirty it
 # and break `omarchy plugin update`.
-if [ -d "$PLUGIN_DEST" ] && [ "$(cd "$PLUGIN_DEST" && pwd -P)" = "$(cd "$ROOT" && pwd -P)" ]; then
+if [ -d "$PLUGIN_DEST" ] && [ "$(cd "$PLUGIN_DEST" && pwd -P)" = "$(cd "$CHECKOUT" && pwd -P)" ]; then
     echo "omarchy plugin: $PLUGIN_DEST is this checkout (marketplace install) -- panel already in place"
 elif [ -d "$PLUGIN_SRC" ]; then
     # The Omarchy shell watches this directory with inotify and re-initialises
@@ -337,7 +342,7 @@ fi
 # Omarchy's own omarchy-restart-shell (it refuses while the session is locked).
 # `hyprdrive update` sets HYPRDRIVE_SHELL_RESTART=0 and restarts it after the
 # plugin reload instead, so the new panel and the new plugin start together.
-if [ -d "$PLUGIN_DEST" ] && [ "$(cd "$PLUGIN_DEST" && pwd -P)" = "$(cd "$ROOT" && pwd -P)" ]; then
+if [ -d "$PLUGIN_DEST" ] && [ "$(cd "$PLUGIN_DEST" && pwd -P)" = "$(cd "$CHECKOUT" && pwd -P)" ]; then
     PANEL_CTL=$ROOT/ui/bin/hdpanel
 else
     PANEL_CTL=$PLUGIN_DEST/bin/hdpanel
