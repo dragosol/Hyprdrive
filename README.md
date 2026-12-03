@@ -253,7 +253,7 @@ mosaic once they fit again. Each app's size is remembered.
   side of the cluster you dropped it on, or in the middle when the others can
   close around it, and the other windows hold still until you let go.
 - **Stack windows in columns** (off by default, `mosaic:stack_columns`):
-  Super+drag a window and hold it above or below another for two seconds
+  Super+drag a window and hold it above or below another for a second and a half
   (`mosaic:stack_hold_ms`). The two light up a little more every moment of the
   hold (`mosaic:stack_warmup`), then as a group; let go and they stack in one
   column, which the mosaic places like one window. It works on the zoomed-out
