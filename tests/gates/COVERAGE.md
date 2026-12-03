@@ -34,6 +34,7 @@ Covered: **42 of 81** rows (35 fully, 7 partly); 39 not covered, each with its r
 | Spawn animation matches dwindle's (right size from frame one) [10-29] | not covered: needs a filmed first frame (wf-recorder); a one-shot grim returns stale frames |
 | "Maximize from dock" keeps its own animation [10-29] | not covered: motion |
 | Stacks in columns (`mosaic:stack_columns`, off by default): a Super+drag held above/below a window 2 s lights the group, the drop stacks them in one column placed as one; under 2 s, moving away, or dragging one out = plain Mosaic [11-26] | `mosaic_stack` (1: a short hold is pixel- and box-identical to plain Mosaic; 2, 3: lit, then a column of 2 and of 3; 4: moved away = out, plain drop; 5: dragged out = plain drop; 6: spam; 7: on the canvas) |
+| Stacks in columns, the warm-up and the zoomed-out canvas (`mosaic:stack_warmup`, on by default): the group lights up during the hold before it arms, out when the pointer leaves; zoomed out, the hold works on the tiles as drawn and the release stacks [12-03] | `mosaic_stack_warm` (1: warming at 0.6 s, warmer at 1.3 s, armed, pixel-visible, the drop stacks; 2: let go warm = plain drop, light out; 3: warm-up off = pixel-identical to the plain drag; 4: moved away = out; 5: zoomed out warms, arms, the release stacks; 6: zoomed release before arming = no column; 7: zoomed corner resize never arms; 8: Super let go armed = no light, no stack) |
 
 ## Hybrid tiling
 
