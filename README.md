@@ -251,9 +251,11 @@ mosaic once they fit again. Each app's size is remembered.
   close around it, and the other windows hold still until you let go.
 - **Stack windows in columns** (off by default, `mosaic:stack_columns`):
   Super+drag a window and hold it above or below another for two seconds
-  (`mosaic:stack_hold_ms`). The two light up as a group; let go and they stack
-  in one column, which the mosaic places like one window. Move away before
-  letting go to cancel, and drag a window out of the column to unstack it.
+  (`mosaic:stack_hold_ms`). The two light up a little more every moment of the
+  hold (`mosaic:stack_warmup`), then as a group; let go and they stack in one
+  column, which the mosaic places like one window. It works on the zoomed-out
+  canvas too. Move away before letting go to cancel, and drag a window out of
+  the column to unstack it.
 - **Resize from any corner or edge** (Super+drag there, or a plain drag on a
   corner): the other windows hold still while you drag, in the cluster and in
   the tiles alike, and settle when you let go.
