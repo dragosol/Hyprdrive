@@ -343,7 +343,7 @@ fi
 # `hyprdrive update` sets HYPRDRIVE_SHELL_RESTART=0 and restarts it after the
 # plugin reload instead, so the new panel and the new plugin start together.
 if [ -d "$PLUGIN_DEST" ] && [ "$(cd "$PLUGIN_DEST" && pwd -P)" = "$(cd "$CHECKOUT" && pwd -P)" ]; then
-    PANEL_CTL=$ROOT/ui/bin/hdpanel
+    PANEL_CTL=$CHECKOUT/ui/bin/hdpanel
 else
     PANEL_CTL=$PLUGIN_DEST/bin/hdpanel
 fi
