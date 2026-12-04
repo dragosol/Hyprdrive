@@ -414,7 +414,9 @@ fragment loads it at every login.
 
 **Updating:** run `hyprdrive update`. It looks up the newest release, asks
 before changing anything, then checks that release out in your checkout,
-builds it from scratch (`make clean && make install`) and reloads the plugin.
+builds exactly that commit from scratch, from a fresh export of it (`git
+archive` into a new directory, never in the checkout itself), installs it and
+reloads the plugin.
 The settings show **Update available!** beside the version when there is one;
 clicking it runs the same update in your terminal. `hyprdrive update --check`
 only reports. After a Hyprland upgrade (0.56 to 0.57, or back) it installs the
@@ -422,21 +424,19 @@ newest release of the matching branch. By hand, in your checkout:
 
 ```bash
 git pull
-make clean && make install   # builds, checks and installs; the running plugin is untouched
-hyprctl plugin unload ~/.local/lib/hyprdrive/hyprdrive.so
-hyprctl plugin load ~/.local/lib/hyprdrive/hyprdrive.so
-hyprctl reload
-hyprctl configerrors
+ui/bin/hyprdrive install   # builds the commit checked out, from a fresh export; then offers to reload the plugin
 ```
 
-Build first, then reload: `make install` replaces the plugin file without
-disturbing the copy that is running, so nothing needs unloading or deleting
-beforehand, and a failed build leaves you with the plugin you had. If Hyprland
-itself was updated since you logged in, skip the four `hyprctl` lines and log
-out and back in instead: no plugin can be loaded into a Hyprland whose binary
-was replaced. After a Hyprland update the plugin may refuse to load with
-`[he] Version mismatch` until it is rebuilt the same way, or with
-`hyprdrive update --rebuild`.
+`ui/bin/hyprdrive install` is the same build `hyprdrive update` makes: the
+commit checked out, exported alone, so nothing in the folder that is not part
+of that commit is compiled. It builds first, then reloads: the install replaces
+the plugin file without disturbing the copy that is running, so nothing needs
+unloading or deleting beforehand, and a failed build leaves you with the plugin
+you had. If Hyprland itself was updated since you logged in, it does not
+reload: log out and back in instead, since no plugin can be loaded into a
+Hyprland whose binary was replaced. After a Hyprland update the plugin may
+refuse to load with `[he] Version mismatch` until it is rebuilt the same way,
+or with `hyprdrive update --rebuild`.
 
 **Removal:** run `make uninstall` from the checkout. It removes the plugin, the
 loader and the `require` line (a backup of `hyprland.lua` is kept). It moves
@@ -554,7 +554,7 @@ Omarchy machine, or a stray `omarchy` script, does not make a desktop Omarchy.
 To see the answer and why: `hyprctl hyprdrive-integration` asks the running
 plugin, and `hyprdrive-integration --why` works without a compositor (it is
 what `make install` asks). Force a plain install on a machine that has
-Omarchy files with `HYPRDRIVE_NO_OMARCHY=1 make install`.
+Omarchy files with `HYPRDRIVE_NO_OMARCHY=1 ui/bin/hyprdrive install`.
 
 ## Theming
 
