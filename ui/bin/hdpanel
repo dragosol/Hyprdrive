@@ -375,7 +375,11 @@ def _layout_cycle():
     A native install (`make install`) puts it on PATH as
     $PREFIX/bin/hyprdrive-layout-cycle, and this file lives in
     $PREFIX/lib/hyprdrive -- bind that one. Everywhere else (the Omarchy
-    panel, a dev checkout) it ships beside this file."""
+    panel, a dev checkout) it ships beside this file. $HYPRDRIVE_LAYOUT_CYCLE
+    names it instead: the installer's refresh binds the copy it installed from
+    the commit it built (marketplace review, 2026-12-04)."""
+    if os.environ.get("HYPRDRIVE_LAYOUT_CYCLE"):
+        return pathlib.Path(os.environ["HYPRDRIVE_LAYOUT_CYCLE"])
     here = pathlib.Path(__file__).resolve().parent
     installed = here.parent.parent / "bin" / "hyprdrive-layout-cycle"
     if here.name == "hyprdrive" and here.parent.name == "lib" and os.access(installed, os.X_OK):
