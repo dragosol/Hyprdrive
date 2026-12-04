@@ -24,7 +24,9 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 # The checkout this install is of. `hyprdrive update` installs from an export
 # of the checkout's commit (a scratch directory, removed after) and names the
 # checkout here: install.json records it as the source, and the marketplace
-# test below compares it. Every file is still taken from ROOT.
+# test below compares it. Every file is taken from ROOT, and nothing in the
+# checkout is run (marketplace review, 2026-12-04): the helpers this install
+# runs, binds and links are copies installed from ROOT.
 CHECKOUT=${HYPRDRIVE_CHECKOUT:-$ROOT}
 PREFIX=${PREFIX:-$HOME/.local}
 CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}
@@ -263,12 +265,29 @@ if [ "$DESKTOP" != omarchy ]; then
     exit 0
 fi
 
+# INSTALLED HELPERS (marketplace review, 2026-12-04: the install ran hdpanel
+# from the live checkout, so a concurrent checkout could run another revision
+# and rewrite the keybindings). hdpanel and hd-layout-cycle are copied from
+# ROOT -- an update's export of the commit it built -- into $LIBDIR, beside
+# the hyprdrive CLI above, and a marketplace install runs and binds those
+# copies: none of it is in the checkout, and none of it goes with the export.
+# Renamed into place, as the plugin is: a running one keeps the file it opened.
+mkdir -p "$LIBDIR"
+for f in hdpanel hd-layout-cycle; do
+    install -m755 "$ROOT/ui/bin/$f" "$LIBDIR/.$f.$$"
+    mv -f "$LIBDIR/.$f.$$" "$LIBDIR/$f"
+done
+
 # INSTALLED FROM THE MARKETPLACE: `omarchy plugin add` cloned this very
 # repository into $PLUGIN_DEST, and its root manifest.json points the shell at
 # ui/Panel.qml. The panel is already installed -- it IS this
 # checkout -- and copying ui/ over the clone's root would dirty it
 # and break `omarchy plugin update`.
+MARKETPLACE=0
 if [ -d "$PLUGIN_DEST" ] && [ "$(cd "$PLUGIN_DEST" && pwd -P)" = "$(cd "$CHECKOUT" && pwd -P)" ]; then
+    MARKETPLACE=1
+fi
+if [ "$MARKETPLACE" = 1 ]; then
     echo "omarchy plugin: $PLUGIN_DEST is this checkout (marketplace install) -- panel already in place"
 elif [ -d "$PLUGIN_SRC" ]; then
     # The Omarchy shell watches this directory with inotify and re-initialises
@@ -342,23 +361,38 @@ fi
 # Omarchy's own omarchy-restart-shell (it refuses while the session is locked).
 # `hyprdrive update` sets HYPRDRIVE_SHELL_RESTART=0 and restarts it after the
 # plugin reload instead, so the new panel and the new plugin start together.
-if [ -d "$PLUGIN_DEST" ] && [ "$(cd "$PLUGIN_DEST" && pwd -P)" = "$(cd "$CHECKOUT" && pwd -P)" ]; then
-    PANEL_CTL=$CHECKOUT/ui/bin/hdpanel
+#
+# hdpanel is the copy installed from ROOT: in $LIBDIR for a marketplace
+# install, never the checkout's (above), else the copied panel's. It is told
+# where the panel the shell loads is (HYPRDRIVE_UI_DIR: for shell-stale, which
+# only reads its QML/JS times) and what Super+L binds (HYPRDRIVE_LAYOUT_CYCLE:
+# the hd-layout-cycle installed beside it).
+if [ "$MARKETPLACE" = 1 ]; then
+    PANEL_CTL=$LIBDIR/hdpanel
+    PANEL_UI=$CHECKOUT/ui
+    PANEL_CYCLE=$LIBDIR/hd-layout-cycle
 else
     PANEL_CTL=$PLUGIN_DEST/bin/hdpanel
+    PANEL_UI=$PLUGIN_DEST
+    PANEL_CYCLE=$PLUGIN_DEST/bin/hd-layout-cycle
 fi
+# Passed to hdpanel alone, never exported: omarchy-restart-shell below starts
+# the shell from this environment.
+panel_ctl() {
+    HYPRDRIVE_UI_DIR=$PANEL_UI HYPRDRIVE_LAYOUT_CYCLE=$PANEL_CYCLE "$PANEL_CTL" "$@"
+}
 # This version's 40-panel.lua, from the settings already saved (hdpanel
 # refresh, which changes none of them): a switch a release turns on by default
 # -- Super+D's show desktop -- is bound without a visit to them.
 if [ -x "$PANEL_CTL" ]; then
-    if "$PANEL_CTL" refresh >/dev/null 2>&1; then
+    if panel_ctl refresh >/dev/null 2>&1; then
         echo "keybinds: 40-panel.lua rewritten from your settings (show desktop on Super+D unless you turned it off)"
     else
         echo "keybinds: could not rewrite 40-panel.lua (hdpanel refresh failed)" >&2
     fi
 fi
 if [ "${HYPRDRIVE_SHELL_RESTART:-1}" != 0 ] && [ -x "$PANEL_CTL" ] &&
-   command -v omarchy-restart-shell >/dev/null 2>&1 && why=$("$PANEL_CTL" shell-stale); then
+   command -v omarchy-restart-shell >/dev/null 2>&1 && why=$(panel_ctl shell-stale); then
     echo "shell restart: $why"
     if omarchy-restart-shell; then
         echo "shell restart: done -- the settings panel is the new one"
