@@ -118,7 +118,9 @@ Tap Super (press and release, no other key), or swipe up with 3 fingers:
 - **Search learns** (`search:learn`, on by default): run a result that was
   not first for what you typed, twice, and it comes first for that. A pin
   beats what was learned; Never Show beats both. Unused for 60 days, a lesson
-  is forgotten. The pins, hidden results and lessons live in
+  is forgotten. Only searches are learned: a `/agent` command, a pick of an
+  agent row, and anything longer than three words or 32 bytes (text the AI
+  agents are offered as a prompt) are never kept. The pins, hidden results and lessons live in
   `~/.local/state/hyprdrive/search` (private to you), and Settings > Search
   lists them, with a way to undo each and to forget everything learned.
 - **Search results text size** (`search:results_text_size`): small, default,
