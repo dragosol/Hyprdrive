@@ -56,7 +56,10 @@ Tap Super (press and release, no other key), or swipe up with 3 fingers:
 - **Power and session actions** (`search:power_actions`, on by default): type
   lock, log out, restart, shut down or hibernate and that action comes up, run
   with whatever this system has (Omarchy's own commands, else uwsm, loginctl or
-  systemctl). All but Lock ask for a second Enter first.
+  systemctl). All but Lock ask for a second Enter first. Lock comes up only
+  where something can lock this session: Omarchy's command, hyprlock, or
+  `loginctl lock-session` while an idle daemon of yours (hypridle, swayidle)
+  is there to answer it.
 
 - A **workspace strip**. Drag a tile onto a strip cell and the window moves
   there. Drop it on the empty cell and it gets a desktop of its own.
