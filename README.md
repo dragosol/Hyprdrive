@@ -118,7 +118,7 @@ Tap Super (press and release, no other key), or swipe up with 3 fingers:
   Tags work for apps, files and folders, and the system menu's entries; they
   live with the pins in `~/.local/state/hyprdrive/search`. Off, the tags are
   kept but unused.
-- **Search learns** (`search:learn`, on by default): run a result that was
+- **Search learns** (`search:learn`, off by default; turn it on in Settings > Search): run a result that was
   not first for what you typed, twice, and it comes first for that. A pin
   beats what was learned; Never Show beats both. Unused for 60 days, a lesson
   is forgotten. Only searches are learned: a `/agent` command, a pick of an
