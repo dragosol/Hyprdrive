@@ -425,6 +425,9 @@ var sections = [
         { type: "bind", bind: "show_desktop", toggle: "show_desktop", label: "Show desktop", chordEdit: true,
           desc: "Slides every window on the current desktop off the screen, each by its nearest edge, so the desktop shows. Press it again at any point, even halfway, and they turn round and come back to their places; so does switching desktops, opening the overview or a new window, or picking one of them in the dock. Takes its key (Super+D unless you change it) from anything else bound to it; off gives it back.",
           confirm: { title: "Take a key to show the desktop?", body: "Its key will slide the current desktop's windows out of view and back, replacing whatever that key does now. Turning this off gives it back.", allow: "Allow", glyph: "\uf11c" } },
+        { type: "bind", bind: "last_window", toggle: "last_window", label: "Switch to the last window", chordEdit: true,
+          desc: "Alt+Tab goes back to the window you were in before this one, on whichever desktop it is; press it again to come back. Takes its key (Alt+Tab unless you change it) from anything else bound to it; off gives it back.",
+          confirm: { title: "Take a key to switch windows?", body: "Its key will switch to the last window you used, replacing whatever that key does now. Turning this off gives it back.", allow: "Allow", glyph: "\uf11c" } },
         { type: "bind", bind: "settings", toggle: "settings", label: "Open these settings", chordEdit: true,
           desc: "Opens these settings. Takes its key (Super+Comma unless you change it) from anything else bound to it; off gives it back.",
           confirm: { title: "Take a key for the settings?", body: "Its key will open the Hyprdrive settings, replacing whatever that key does now. Turning this off gives it back.", allow: "Allow", glyph: "\uf11c" } }

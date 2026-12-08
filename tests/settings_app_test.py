@@ -184,7 +184,7 @@ check("keybinds: scroll modifier choices keep a hand-set chord", opts[0] == "SUP
 schema = (ROOT / "ui" / "Schema.js").read_text()
 check("schema: a keybinds section", 'id: "keybinds", title: "Keybinds"' in schema)
 check("schema: every bind row id is one hdpanel fills",
-      set(re.findall(r'bind: "(\w+)"', schema)) <= set(na.BIND_ROWS.values()) | {"overview", "layout_cycle", "other"})
+      set(re.findall(r'bind: "(\w+)"', schema)) <= set(na.BIND_ROWS.values()) | set(na.OWN_DESCS.values()) | {"overview", "layout_cycle", "other"})
 
 # The switches that BIND (the panel used to show these rows with nothing to
 # press: "Not bound by default: bind ... in your config").
@@ -215,7 +215,7 @@ with tempfile.TemporaryDirectory() as d:
     frag = (pathlib.Path(d) / na.PANEL_FRAG).read_text()
     check("bind-set minimize on: 40-panel.lua binds it under hyprdrive_loaded(), reloads",
           "if hyprdrive_loaded and hyprdrive_loaded() then" in frag and "hl.bind('SUPER + H'" in frag and ("reload",) in reloads)
-    check("bind-set: the dump reports it", na.bind_switches(na.load_store()) == {"minimize": True, "settings": False, "show_desktop": True})
+    check("bind-set: the dump reports it", na.bind_switches(na.load_store()) == {"minimize": True, "settings": False, "show_desktop": True, "last_window": False})
     reloads.clear()
     na.cmd_bind_set(["minimize", "off"])
     check("bind-set minimize off: gone, and reloads",

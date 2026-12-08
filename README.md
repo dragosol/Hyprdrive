@@ -175,6 +175,10 @@ Tap Super (press and release, no other key), or swipe up with 3 fingers:
   the overview or a new window, or picking one of them in the dock brings them
   back too. On by default; Settings > Keybinds > Show desktop turns it off or
   moves it to another key.
+- **Switch to the last window** (off by default): Alt+Tab goes back to the
+  window you were in before this one, on whichever desktop it is, and a second
+  press comes back. Settings > Keybinds > Switch to the last window turns it
+  on or moves it to another key; off, your config's Alt+Tab stays.
 - **Fixed-size windows tile at their own size:** Super+T (Hyprland's float
   toggle, any bind of it) on a window that cannot be resized -- a Wine login, a
   game in a window, Minesweeper -- puts it in the layout at exactly its size,
