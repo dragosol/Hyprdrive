@@ -105,6 +105,7 @@ Covered: **42 of 81** rows (35 fully, 7 partly); 39 not covered, each with its r
 | A tile dragged from a Mosaic canvas desktop onto a strip desktop: the pointer stays at the drop point while the desktop left behind pans [11-14: "after I drop the app it tries to move my mouse ... that behavior shouldn't happen in overview"] | `overview_drop_pointer` (fails on 1.9.62, a7230ff) |
 | Returning to a fullscreen game leaves the pointer mapped correctly [10-19, 10-30] | not covered: XWayland pointer mapping needs an X client reading its own pointer (wine_state could; next batch) |
 | An X11 client insisting on maximized gets it once; user toggles work during a storm block (3558972) | `x11_state` |
+| An X11 window withdrawn and mapped again (Wine) starts clean: no stale own-size tile (no 10x10 shrink per remap), no stale MAXIMIZED in _NET_WM_STATE; a user maximize reaches X [12-08] | `x11_remap` |
 
 ## Overview, strip, dock
 
