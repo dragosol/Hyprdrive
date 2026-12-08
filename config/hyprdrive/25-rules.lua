@@ -28,10 +28,16 @@ hl.window_rule({
     tag = "+hyprdrive-float",
 })
 -- A preview is not an app either: the `hyprdrive-nodock` tag keeps it out of
--- the dock (it had no desktop entry to name it there; user, 2026-12-07).
+-- the dock (it had no desktop entry to name it there; user, 2026-12-07), and
+-- `hyprdrive-over-fullscreen` lets it float over a fullscreen app on its own
+-- desktop instead of opening on the next one (user, 2026-12-08).
 hl.window_rule({
     match = { class = [[^(org\.gnome\.NautilusPreviewer)$]] },
     tag = "+hyprdrive-nodock",
+})
+hl.window_rule({
+    match = { class = [[^(org\.gnome\.NautilusPreviewer)$]] },
+    tag = "+hyprdrive-over-fullscreen",
 })
 
 -- OMARCHY ONLY. Restate default-opacity after plugin load so mapped windows
