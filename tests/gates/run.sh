@@ -17,7 +17,8 @@
 #               "the control failed as it must", FAIL means the gate is blind.
 #   --control-so PATH  the build with the bug, for the gates whose control is a
 #               build (fs_move_close, display_compact, x11_state: 8bb258c;
-#               overview_rest: a4d6892; canvas_zoom_swipe: 70e25cd); without
+#               overview_rest: a4d6892; canvas_zoom_swipe: 70e25cd;
+#               x11_remap: 08e173c); without
 #               it those gates SKIP in a --control run
 #   --keep      keep every gate's log (default: only those that did not PASS)
 #   --list      the gates and the first line of their header
