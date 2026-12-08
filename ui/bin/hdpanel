@@ -351,6 +351,10 @@ BIND_SWITCHES = {
     # default"): ShowDesktop.hpp. Neither Omarchy nor plain Hyprland binds
     # Super+D; a config that does lends it while this is on.
     "show_desktop": (True, "SUPER + D", "hl.plugin.hyprdrive.show_desktop()", "Show desktop"),
+    # Off by default (user, 2026-12-08: "proper alt+tab to switch between last
+    # two"): Hyprland's own focus history (hl.dsp.focus last), the window you
+    # were in before this one, on any desktop. Off, the config's Alt+Tab stays.
+    "last_window": (False, "ALT + TAB", "hl.dsp.focus({ last = true })", "Switch to the last window"),
 }
 
 MOSAIC_ON = PLUGIN + "mosaic:enabled"
@@ -1852,6 +1856,7 @@ OWN_DESCS = {
     "Minimize window": "minimize",
     "Hyprdrive settings": "settings",
     "Show desktop": "show_desktop",
+    "Switch to the last window": "last_window",
     LAYOUT_CYCLE_DESC: "layout_cycle",
     "Next desktop (empty ones too)": "desktop",
     "Previous desktop (empty ones too)": "desktop",
@@ -1860,6 +1865,7 @@ ROW_NAMES = {
     "minimize": "Minimize",
     "settings": "Open these settings",
     "show_desktop": "Show desktop",
+    "last_window": "Switch to the last window",
     "layout_cycle": "Mosaic layout cycle",
     "focus": "Mosaic-aware focus and swap",
     "desktop": "Scroll through desktops",
