@@ -69,6 +69,10 @@
 #                     thumbnail it had meanwhile; a future mtime gets one.
 #   desktop_switch_test  DesktopSwitchModel.hpp: Super+scroll's step and clamp,
 #                     one step per wheel notch, and the desktop-switch cause.
+#   lua_range_test    LuaRange.hpp (#21): every float key in Config.cpp accepts
+#                     its own end values as a Lua config writes them (0.9, not
+#                     0.9F) through Hyprland's range check, and refuses values
+#                     clearly outside.
 #   desktop_plan_test  DesktopPlan.hpp: a renumber plan is refused whole when
 #                     it would put two desktops on one number or one below 1
 #                     (shift(0, -1)); heal pulls apart desktops sharing one;
@@ -273,6 +277,7 @@ run demangle_test tests/unit/demangle_test.cpp
 run overview_gesture_decision_test tests/unit/overview_gesture_decision_test.cpp
 run hot_corner_test tests/unit/hot_corner_test.cpp
 run desktop_switch_test tests/unit/desktop_switch_test.cpp
+run lua_range_test tests/unit/lua_range_test.cpp
 run row_test tests/unit/row_test.cpp
 run desktop_plan_test tests/unit/desktop_plan_test.cpp
 run strip_cleanup_test tests/unit/strip_cleanup_test.cpp

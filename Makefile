@@ -151,6 +151,8 @@ check: hyprdrive.so $(TRAY) $(IME)
 	bash tests/layout_cycle_test.sh
 	python3 tests/manifest_check.py
 	python3 tests/schema_keys_test.py
+	python3 tests/schema_ranges_test.py
+	python3 tests/keybinds_gesture_test.py
 	python3 tests/config_defaults_test.py
 	bash tests/install_order_test.sh
 	python3 tests/private_modes_test.py
