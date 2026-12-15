@@ -229,7 +229,11 @@ Tap Super (press and release, no other key), or swipe up with 3 fingers:
   own right-click menu and a close button.
 - **Stacks**, in the macOS style. A pinned folder shows its newest files as a
   pile. Click it and they fan out, or they open in a searchable grid when a fan
-  would not fit. Space previews the hovered item through GNOME Sushi. Drop
+  would not fit. Space previews the hovered item through GNOME Sushi, or
+  Omarchy's Folio where Sushi is not installed (`quick_look_app`). The preview
+  grows out of the item and shrinks back into it (`quick_look_from_item`), and
+  it never takes the focus or moves the pointer, so hover the next item and
+  press Space again (`quick_look_keeps_pointer`; both on by default). Drop
   files onto a stack to move them in, or onto Trash. Drag files out of a fan
   into any app. A download in progress shows a progress bar. Downloads is
   pinned on first run. The fan can stand in a straight column instead of an
@@ -376,7 +380,7 @@ switches, the overview, the dock) or turned off.
   - Quickshell (`qs`) 0.3 and Python 3, for the settings app
   - an icon font such as a Nerd Font. Without one, the plugin draws its own
     built-in glyphs.
-  - GNOME Sushi, for Space-to-preview in stacks
+  - GNOME Sushi or Omarchy's Folio, for Space-to-preview in stacks and search
   - `curl` and `jq`, for the search tools
   - `ffmpeg`, for the search easter egg
 
