@@ -17,6 +17,7 @@
 #include <hyprland/src/config/shared/animation/AnimationTree.hpp>
 #include <hyprland/src/desktop/Workspace.hpp>
 #include <hyprland/src/desktop/state/FocusState.hpp>
+#include <hyprland/src/desktop/view/Window.hpp>
 #include <hyprland/src/event/EventBus.hpp>
 #include <hyprland/src/managers/KeybindManager.hpp>
 #include <hyprland/src/managers/input/InputManager.hpp>
@@ -25,6 +26,7 @@
 #include <hyprland/src/state/WorkspaceState.hpp>
 
 #include <algorithm>
+#include <chrono>
 #include <format>
 #include <optional>
 #include <string>
@@ -38,6 +40,32 @@ namespace Hyprdrive::DesktopSwitch {
         CFunctionHook* g_actionFocusHook = nullptr;
 
         CHyprSignalListener g_axis;
+
+        // A GAME DOES NOT PULL YOU BACK (owner, fedora, 2026-12-17: "it was
+        // nearly impossible to super+scroll onto another desktop while WoW is
+        // windowed"). A Wine game asks to be activated again the moment it
+        // loses the focus; with misc:focus_on_activate Hyprland honours it,
+        // focusing the game switches back to its desktop, and the switch the
+        // user made is undone within ~20 ms (the 12:29 event record: 1 -> 2 ->
+        // 1 in 12 ms). CWindow::activate emits window.urgent just before its
+        // fullWindowFocus(DESKTOP_STATE_CHANGE): that focus is refused for a
+        // game whose desktop is not on screen. It keeps the urgent mark (the
+        // dock's attention), and a click, a keybind or the dock still go to it.
+        // general:games_stay_put, on.
+        CHyprSignalListener g_urgent;
+        PHLWINDOWREF        g_activating;
+        std::chrono::steady_clock::time_point g_activatingAt;
+
+        bool refuseGameActivation(const PHLWINDOW& w) {
+            static auto& ON = Config::valueRef<Hyprlang::INT>("plugin:hyprdrive:general:games_stay_put");
+            if (!*ON || !w || !w->m_workspace || !FullscreenGuard::isGame(w))
+                return false;
+            const auto MON = w->m_workspace->m_monitor.lock();
+            if (!MON)
+                return false;
+            const auto SHOWN = MON->m_activeSpecialWorkspace ? MON->m_activeSpecialWorkspace : MON->m_activeWorkspace;
+            return SHOWN != w->m_workspace;
+        }
 
         // What is running right now. Depths, not flags: a focus call can nest
         // (the dock's activation focuses, and changeWorkspace focuses inside it).
@@ -264,6 +292,13 @@ namespace Hyprdrive::DesktopSwitch {
             // dock, focuses nothing (Mosaic::vetoHoverFocus).
             if (reason == Desktop::FOCUS_REASON_FFM && Mosaic::vetoHoverFocus(w))
                 return;
+            if (reason == Desktop::FOCUS_REASON_DESKTOP_STATE_CHANGE) {
+                const auto ACT    = g_activating.lock();
+                const bool FRESH  = std::chrono::steady_clock::now() - g_activatingAt < std::chrono::milliseconds(50);
+                g_activating.reset();
+                if (ACT && ACT == w && FRESH && refuseGameActivation(w))
+                    return;
+            }
             FullscreenGuard::beforeFocus(w, reason);
             const bool COUNT = reason != Desktop::FOCUS_REASON_WORKSPACE_CHANGE;
             g_focusDepth += COUNT ? 1 : 0;
@@ -393,6 +428,11 @@ namespace Hyprdrive::DesktopSwitch {
             rc<void*>(hkRawWindowFocus));
         g_actionFocusHook = hookByMangledName("_ZN6Config7Actions5focusEN9Hyprutils6Memory14CSharedPointerIN7Desktop4View7CWindowEEE", rc<void*>(hkActionsFocus));
 
+        g_urgent = Event::bus()->m_events.window.urgent.listen([](PHLWINDOW w) {
+            g_activating   = w;
+            g_activatingAt = std::chrono::steady_clock::now();
+        });
+
         // Every wheel event, ahead of scroll_event_delay's throttle (which only
         // lets the BIND see the first of a burst): the notch bank.
         g_axis = Event::bus()->m_events.input.mouse.axis.listen([](IPointer::SAxisEvent e, Event::SCallbackInfo& info) {
@@ -437,6 +477,8 @@ namespace Hyprdrive::DesktopSwitch {
     void shutdown() {
         DesktopStrip::shutdown();
         g_axis.reset();
+        g_urgent.reset();
+        g_activating.reset();
         for (auto** hook : {&g_startAnimHook, &g_fullFocusHook, &g_rawFocusHook, &g_actionFocusHook}) {
             if (*hook)
                 (*hook)->unhook();
