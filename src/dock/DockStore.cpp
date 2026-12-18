@@ -123,6 +123,12 @@ int onFavoritesDirEvent(int, uint32_t, void*) {
             const auto* EV = reinterpret_cast<const struct inotify_event*>(buf + off);
             if (EV->len > 0 && std::string_view{EV->name} == favoritesPath().filename().string())
                 store = true;
+            // The settings panel's Hidden from Dock list (dock-hidden-apps):
+            // the next frame's item key reads it again.
+            if (EV->len > 0 && std::string_view{EV->name} == "dock-hidden-apps")
+                for (const auto& MON : State::monitorState()->monitors())
+                    if (MON)
+                        g_pHyprRenderer->damageMonitor(MON);
             off += sizeof(struct inotify_event) + EV->len;
         }
     }
@@ -311,6 +317,37 @@ void toggleNeverScratchpad(const std::string& id) {
     std::error_code ec;
     if (const auto PATH = idListPath("scratchpad-never-apps"); !PATH.empty() && std::filesystem::exists(PATH, ec))
         std::filesystem::permissions(PATH, std::filesystem::perms::owner_read | std::filesystem::perms::owner_write, ec);
+}
+
+// HIDDEN FROM THE DOCK, per app (owner, 2026-12-18: "an app blacklist in dock
+// settings and dock right click context menu where it completely hides the
+// app (not just in a different desktop but just never shows it)"). One more
+// id list, `dock-hidden-apps`: a listed app has no icon, pinned or running,
+// and its windows are no dock items (no previews, no badge, no urgent hop).
+// Ticked in Get Info; shown again from the settings panel's Dock list, which
+// edits the same file (the favourites' directory watch picks that up).
+// Private to the user (0600), like the stores that are.
+static SEmptyDesktopStore g_dockHiddenStore;
+
+bool hiddenFromDock(const std::string& id) {
+    return !id.empty() && Hyprdrive::AppIdentity::StoreIds::contains(idList(g_dockHiddenStore, "dock-hidden-apps"), id, canonId);
+}
+
+uint64_t hiddenFromDockDigest() {
+    uint64_t h = 1469598103934665603ULL;
+    for (const auto& I : idList(g_dockHiddenStore, "dock-hidden-apps"))
+        h = (h ^ std::hash<std::string>{}(I)) * 1099511628211ULL;
+    return h;
+}
+
+void toggleHiddenFromDock(const std::string& id) {
+    toggleIdList(g_dockHiddenStore, "dock-hidden-apps", id);
+    std::error_code ec;
+    if (const auto PATH = idListPath("dock-hidden-apps"); !PATH.empty() && std::filesystem::exists(PATH, ec))
+        std::filesystem::permissions(PATH, std::filesystem::perms::owner_read | std::filesystem::perms::owner_write, ec);
+    for (const auto& MON : State::monitorState()->monitors())
+        if (MON)
+            g_pHyprRenderer->damageMonitor(MON);
 }
 
 void toggleFavorite(const std::string& id) {
