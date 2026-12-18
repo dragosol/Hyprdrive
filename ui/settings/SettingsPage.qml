@@ -261,6 +261,12 @@ Item {
   // The Search section's lists and Forget (hdpanel search-prefs; dump's
   // `searchPrefs`). Each edit re-dumps, so the list shows the file as it is.
   function searchPrefs() { return hd.searchPrefs || { pins: [], hidden: [], learned: 0 } }
+  // The Dock section's Hidden from Dock list (hdpanel dock-hidden; dump's
+  // `dockHidden`), shown in the same list control as the search's.
+  function dockUnhide(h) {
+    runCtl(["dock-hidden", "unhide", h.id], true)
+    showToast(h.label + " shows in the dock again")
+  }
   function searchUnpin(p) {
     runCtl(["search-prefs", "unpin", p.query, p.id], true)
     showToast(p.label + " ranks as usual again")
@@ -1786,7 +1792,7 @@ Item {
       id: sl
       width: parent ? parent.width : 0
       property var row: parent ? parent.row : ({})
-      readonly property var entries: (root.searchPrefs()[row.list] || [])
+      readonly property var entries: row.list === "dockHidden" ? (hd.dockHidden || []) : (root.searchPrefs()[row.list] || [])
       spacing: ui.space(8)
       Text {
         textFormat: Text.PlainText
@@ -1864,8 +1870,8 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: ui.space(8)
             anchors.verticalCenter: parent.verticalCenter
-            label: sl.row.list === "pins" ? "Remove" : "Restore"
-            onActivated: sl.row.list === "pins" ? root.searchUnpin(modelData) : root.searchUnhide(modelData)
+            label: sl.row.list === "pins" ? "Remove" : sl.row.list === "dockHidden" ? "Show" : "Restore"
+            onActivated: sl.row.list === "pins" ? root.searchUnpin(modelData) : sl.row.list === "dockHidden" ? root.dockUnhide(modelData) : root.searchUnhide(modelData)
           }
         }
       }
