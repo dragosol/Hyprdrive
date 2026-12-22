@@ -774,13 +774,23 @@ Item {
   readonly property string updInstalled: upd && upd.installed ? upd.installed : ""
   readonly property string updLatest: upd && upd.latest && upd.latest.version ? upd.latest.version : ""
   readonly property string updReleaseUrl: upd && upd.latest && upd.latest.url ? upd.latest.url : (upd && upd.installUrl ? upd.installUrl : "")
-  readonly property var updApproved: upd && upd.marketplace && upd.marketplace.approved ? upd.marketplace.approved : null
+  readonly property bool updSwitch: !!(upd && upd.switch)
+  readonly property string updLine: upd && upd.line ? upd.line : ""
+  readonly property bool updDirty: !!(upd && upd.dirty)
+  readonly property string updDirtySource: upd && upd.dirtySource ? upd.dirtySource : ""
+  readonly property var updRawApproved: upd && upd.marketplace && upd.marketplace.approved ? upd.marketplace.approved : null
+  readonly property var updApproved: updRawApproved && (!updRawApproved.line || !updLine || updRawApproved.line === updLine) ? updRawApproved : null
+  readonly property bool updApprovedWrongLine: !!(updRawApproved && updRawApproved.line && updLine && updRawApproved.line !== updLine)
   readonly property var updPending: upd && upd.marketplace && upd.marketplace.pending ? upd.marketplace.pending : null
   readonly property bool updApprovedNewer: !!(upd && upd.approvedNewer)
-  readonly property bool updLatestNewer: updLatest !== "" && Model.versionNewer(updLatest, updInstalled)
+  readonly property bool updLatestNewer: updLatest !== "" && (updSwitch || Model.versionNewer(updLatest, updInstalled))
   readonly property string updPendingUrl: updPending && updPending.url ? updPending.url : ""
   readonly property string updStatusText: {
     var t = "You have v" + updInstalled + "."
+    if (!updOmarchy) {
+      if (updLatestNewer) t += " v" + updLatest + " is out on GitHub."
+      return t
+    }
     if (updPending && updPending.version && updPending.version === updLatest)
       t += " v" + updLatest + " is waiting for marketplace approval."
     else if (updPending)
@@ -788,6 +798,8 @@ Item {
     if (updApproved && updApproved.version)
       t += updApprovedNewer ? " The marketplace has approved v" + updApproved.version + ": update to it with the command below."
                             : " The newest version the marketplace has approved is v" + updApproved.version + "."
+    else if (updApprovedWrongLine)
+      t += " The marketplace has approved no version for Hyprland " + updLine + " yet."
     else
       t += " No newer version is approved on the marketplace yet."
     if (updLatestNewer)
@@ -802,7 +814,7 @@ Item {
   }
 
   function updateClicked() {
-    if (updOmarchy) { updOpen = !updOpen; return }
+    if (updOmarchy || updDirty) { updOpen = !updOpen; return }
     updateInTerminal([], upd && upd.installUrl ? upd.installUrl : updReleaseUrl)
   }
   // The update itself runs in the user's terminal, where it asks before
@@ -2920,6 +2932,18 @@ Item {
               lineHeight: 1.15
             }
             Text {
+              visible: root.updDirty
+              width: parent.width
+              wrapMode: Text.Wrap
+              textFormat: Text.PlainText
+              text: "Local changes in " + (root.updDirtySource !== "" ? root.updDirtySource : "your checkout")
+                    + " stop updates so your edits aren't lost. Commit or stash them, or discard them to install."
+              color: root.urgent
+              font.family: root.fontFamily
+              font.pixelSize: ui.font.caption
+              lineHeight: 1.15
+            }
+            Text {
               visible: root.updPendingUrl !== ""
               textFormat: Text.PlainText
               text: "See the marketplace request \u2197"
@@ -2947,7 +2971,7 @@ Item {
                 anchors.leftMargin: ui.space(8)
                 anchors.verticalCenter: parent.verticalCenter
                 textFormat: Text.PlainText
-                text: "hyprdrive update --approved"
+                text: root.updDirty ? "hyprdrive update --approved --discard-local" : "hyprdrive update --approved"
                 color: root.fg
                 font.family: "monospace"
                 font.pixelSize: ui.font.caption
@@ -2962,7 +2986,7 @@ Item {
                 Text { id: copyText; anchors.centerIn: parent; textFormat: Text.PlainText; text: "Copy"
                        color: copyMouse.containsMouse ? root.bg : root.accent; font.family: root.fontFamily; font.pixelSize: ui.font.caption }
                 MouseArea { id: copyMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                            onClicked: root.copyText("hyprdrive update --approved") }
+                            onClicked: root.copyText(root.updDirty ? "hyprdrive update --approved --discard-local" : "hyprdrive update --approved") }
               }
             }
             // Or the newest, now.
@@ -2973,11 +2997,13 @@ Item {
               radius: ui.space(8)
               color: ghMouse.containsMouse ? root.accent : root.tint(root.accent, 0.22)
               Text { anchors.centerIn: parent; textFormat: Text.PlainText
-                     text: "Install v" + root.updLatest + " from GitHub now"
+                     text: root.updDirty
+                       ? "Discard local changes and install v" + root.updLatest
+                       : (root.updOmarchy ? "Install v" + root.updLatest + " from GitHub now" : "Install v" + root.updLatest)
                      color: ghMouse.containsMouse ? root.bg : root.accent
                      font.family: root.fontFamily; font.pixelSize: ui.font.caption; font.weight: Font.DemiBold }
               MouseArea { id: ghMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                          onClicked: root.updateInTerminal(["--github"], root.updReleaseUrl) }
+                          onClicked: root.updateInTerminal((root.updOmarchy ? ["--github"] : []).concat(root.updDirty ? ["--discard-local"] : []), root.updReleaseUrl) }
             }
           }
         }
@@ -3028,17 +3054,29 @@ Item {
               font.pixelSize: ui.font.caption
               lineHeight: 1.15
             }
+            Text {
+              visible: root.updDirty
+              width: parent.width
+              wrapMode: Text.Wrap
+              textFormat: Text.PlainText
+              text: "Local changes in " + (root.updDirtySource !== "" ? root.updDirtySource : "your checkout")
+                    + " stop rebuilds so your edits aren't lost."
+              color: root.urgent
+              font.family: root.fontFamily
+              font.pixelSize: ui.font.caption
+              lineHeight: 1.15
+            }
             Rectangle {
               width: parent.width
               height: ui.space(28)
               radius: ui.space(8)
               color: rebuildMouse.containsMouse ? root.accent : root.tint(root.accent, 0.22)
               Text { anchors.centerIn: parent; textFormat: Text.PlainText
-                     text: "Rebuild and reload"
+                     text: root.updDirty ? "Discard local changes and rebuild" : "Rebuild and reload"
                      color: rebuildMouse.containsMouse ? root.bg : root.accent
                      font.family: root.fontFamily; font.pixelSize: ui.font.caption; font.weight: Font.DemiBold }
               MouseArea { id: rebuildMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                          onClicked: root.updateInTerminal(["--rebuild"], "") }
+                          onClicked: root.updateInTerminal(root.updDirty ? ["--rebuild", "--discard-local"] : ["--rebuild"], "") }
             }
           }
         }
