@@ -2936,8 +2936,8 @@ Item {
               width: parent.width
               wrapMode: Text.Wrap
               textFormat: Text.PlainText
-              text: "Local changes in " + (root.updDirtySource !== "" ? root.updDirtySource : "your checkout")
-                    + " stop updates so your edits aren't lost. Commit or stash them, or discard them to install."
+              text: "Local changes to tracked files in " + (root.updDirtySource !== "" ? root.updDirtySource : "your checkout")
+                    + " stop updates so your edits aren't lost. Commit or stash them, or revert tracked changes in the terminal (untracked files stay untouched)."
               color: root.urgent
               font.family: root.fontFamily
               font.pixelSize: ui.font.caption
@@ -2998,7 +2998,7 @@ Item {
               color: ghMouse.containsMouse ? root.accent : root.tint(root.accent, 0.22)
               Text { anchors.centerIn: parent; textFormat: Text.PlainText
                      text: root.updDirty
-                       ? "Discard local changes and install v" + root.updLatest
+                       ? "Revert tracked changes and install v" + root.updLatest
                        : (root.updOmarchy ? "Install v" + root.updLatest + " from GitHub now" : "Install v" + root.updLatest)
                      color: ghMouse.containsMouse ? root.bg : root.accent
                      font.family: root.fontFamily; font.pixelSize: ui.font.caption; font.weight: Font.DemiBold }
@@ -3059,8 +3059,8 @@ Item {
               width: parent.width
               wrapMode: Text.Wrap
               textFormat: Text.PlainText
-              text: "Local changes in " + (root.updDirtySource !== "" ? root.updDirtySource : "your checkout")
-                    + " stop rebuilds so your edits aren't lost."
+              text: "Local changes to tracked files in " + (root.updDirtySource !== "" ? root.updDirtySource : "your checkout")
+                    + " stop rebuilds so your edits aren't lost (untracked files stay untouched)."
               color: root.urgent
               font.family: root.fontFamily
               font.pixelSize: ui.font.caption
@@ -3072,7 +3072,7 @@ Item {
               radius: ui.space(8)
               color: rebuildMouse.containsMouse ? root.accent : root.tint(root.accent, 0.22)
               Text { anchors.centerIn: parent; textFormat: Text.PlainText
-                     text: root.updDirty ? "Discard local changes and rebuild" : "Rebuild and reload"
+                     text: root.updDirty ? "Revert tracked changes and rebuild" : "Rebuild and reload"
                      color: rebuildMouse.containsMouse ? root.bg : root.accent
                      font.family: root.fontFamily; font.pixelSize: ui.font.caption; font.weight: Font.DemiBold }
               MouseArea { id: rebuildMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
